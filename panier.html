@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panier – Maroc PC</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#060610;--bg2:#0c0c1e;--bg3:#0e0e28;
+  --surface:rgba(255,255,255,0.03);--surface2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --prime:#00e5ff;--prime2:#0090ff;--accent:#ff3c6e;
+  --gold:#ffc832;--green:#00ff88;--purple:#9d4edd;
+  --text:#e8eaed;--muted:#8892a0;--dim:#4a5568;
+  --glow:0 0 30px rgba(0,229,255,0.25);
+  --font:'Exo 2',sans-serif;--mono:'JetBrains Mono',monospace;
+  --nav-h:72px;--r:12px;--r2:20px;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+
+.bg-fx{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 40% at 30% -10%,rgba(0,144,255,0.1),transparent 60%),radial-gradient(ellipse 50% 50% at 70% 110%,rgba(0,229,255,0.06),transparent 60%),var(--bg);pointer-events:none}
+.grid-lines{position:fixed;inset:0;z-index:0;background-image:linear-gradient(rgba(0,229,255,0.02) 1px,transparent 1px),linear-gradient(90deg,rgba(0,229,255,0.02) 1px,transparent 1px);background-size:60px 60px;pointer-events:none}
+
+.page-wrap{position:relative;z-index:10;max-width:1200px;margin:0 auto;padding:calc(var(--nav-h)+40px) 24px 80px}
+
+/* Header */
+.page-header{display:flex;align-items:center;gap:16px;margin-bottom:36px;flex-wrap:wrap}
+.page-title{font-size:2rem;font-weight:900;letter-spacing:-0.04em}
+.page-title span{background:linear-gradient(135deg,var(--prime),var(--prime2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.back-btn{display:flex;align-items:center;gap:7px;padding:8px 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--muted);font-size:0.83rem;cursor:pointer;transition:all 0.2s;text-decoration:none}
+.back-btn:hover{border-color:var(--prime);color:var(--prime)}
+.cart-item-count{font-family:var(--mono);font-size:0.8rem;color:var(--muted);margin-left:auto}
+
+/* Main Grid */
+.cart-layout{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+
+/* Cart Items */
+.cart-items-wrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.cart-items-header{padding:16px 20px;border-bottom:1px solid var(--border);font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;display:flex;align-items:center;justify-content:space-between}
+.btn-clear-cart{font-size:0.75rem;color:var(--accent);background:none;border:none;cursor:pointer;padding:4px 8px;border-radius:6px;transition:background 0.2s;font-family:inherit}
+.btn-clear-cart:hover{background:rgba(255,60,110,0.1)}
+
+.cart-item{display:flex;align-items:center;gap:16px;padding:16px 20px;border-bottom:1px solid var(--border);transition:background 0.15s}
+.cart-item:last-child{border:none}
+.cart-item:hover{background:var(--surface2)}
+.ci-img{width:60px;height:60px;border-radius:10px;background:var(--bg3);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0;border:1px solid var(--border)}
+.ci-info{flex:1;min-width:0}
+.ci-service{font-size:0.65rem;font-family:var(--mono);color:var(--prime);letter-spacing:0.1em;text-transform:uppercase}
+.ci-name{font-size:0.92rem;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.ci-meta{font-size:0.72rem;color:var(--muted);margin-top:3px}
+.ci-price{font-size:1rem;font-weight:800;font-family:var(--mono);color:var(--prime);white-space:nowrap;flex-shrink:0}
+.ci-qty-wrap{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ci-qty-btn{width:26px;height:26px;border-radius:6px;background:var(--surface2);border:1px solid var(--border);color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.85rem;transition:all 0.2s}
+.ci-qty-btn:hover{border-color:var(--prime);color:var(--prime)}
+.ci-qty-num{font-family:var(--mono);font-size:0.88rem;font-weight:700;min-width:24px;text-align:center}
+.ci-remove{width:28px;height:28px;border-radius:7px;background:none;border:1px solid transparent;color:var(--dim);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.78rem;transition:all 0.2s;flex-shrink:0}
+.ci-remove:hover{border-color:var(--accent);color:var(--accent);background:rgba(255,60,110,0.08)}
+
+/* Empty State */
+.cart-empty{padding:60px 24px;text-align:center}
+.cart-empty-icon{font-size:4rem;margin-bottom:16px;opacity:0.5}
+.cart-empty-title{font-size:1.2rem;font-weight:700;margin-bottom:8px;color:var(--muted)}
+.cart-empty-desc{font-size:0.85rem;color:var(--dim);margin-bottom:24px}
+.btn-shop{padding:12px 28px;border-radius:24px;background:linear-gradient(135deg,var(--prime),var(--prime2));color:#000;font-weight:700;font-size:0.9rem;border:none;cursor:pointer;transition:all 0.3s;display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.btn-shop:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+
+/* Promo Code */
+.promo-wrap{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;gap:10px}
+.promo-input{flex:1;height:38px;border-radius:9px;background:var(--bg2);border:1px solid var(--border);color:var(--text);padding:0 12px;font-size:0.83rem;font-family:inherit;outline:none;transition:border-color 0.25s}
+.promo-input:focus{border-color:var(--prime)}
+.promo-input::placeholder{color:var(--dim)}
+.btn-promo{height:38px;padding:0 16px;border-radius:9px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:0.82rem;font-weight:600;cursor:pointer;transition:all 0.25s}
+.btn-promo:hover{border-color:var(--prime);color:var(--prime)}
+.promo-success{display:flex;align-items:center;gap:8px;font-size:0.78rem;color:var(--green);padding:8px 20px}
+.promo-success i{font-size:0.85rem}
+
+/* Checkout Panel */
+.checkout-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:24px;position:sticky;top:calc(var(--nav-h)+20px)}
+.cp-title{font-size:1rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:20px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+
+.order-line{display:flex;justify-content:space-between;align-items:center;font-size:0.83rem;padding:6px 0}
+.order-line.total{font-size:1rem;font-weight:800;padding-top:12px;margin-top:8px;border-top:1px solid var(--border)}
+.order-line.total .ol-val{color:var(--prime);font-family:var(--mono);font-size:1.1rem}
+.ol-label{color:var(--muted)}
+.ol-val{font-family:var(--mono);font-weight:600}
+.ol-val.green{color:var(--green)}
+.ol-val.accent{color:var(--accent)}
+
+/* Delivery */
+.delivery-section{margin:18px 0;padding:14px;background:var(--bg2);border-radius:var(--r);border:1px solid var(--border)}
+.delivery-title{font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.delivery-option{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;transition:all 0.2s;margin-bottom:4px;border:1px solid transparent}
+.delivery-option:hover{background:var(--surface2)}
+.delivery-option.active{background:rgba(0,229,255,0.08);border-color:rgba(0,229,255,0.2)}
+.delivery-option input{accent-color:var(--prime);cursor:pointer}
+.do-info{flex:1}
+.do-name{font-size:0.82rem;font-weight:600}
+.do-desc{font-size:0.7rem;color:var(--muted)}
+.do-price{font-family:var(--mono);font-size:0.82rem;font-weight:700;color:var(--prime);white-space:nowrap}
+
+/* Tip */
+.tip-section{margin:14px 0}
+.tip-title{font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.tip-btns{display:flex;gap:6px;flex-wrap:wrap}
+.tip-btn{padding:5px 12px;border-radius:10px;background:var(--surface2);border:1px solid var(--border);color:var(--muted);font-size:0.75rem;font-weight:600;font-family:var(--mono);cursor:pointer;transition:all 0.2s}
+.tip-btn:hover,.tip-btn.active{background:rgba(0,229,255,0.1);border-color:var(--prime);color:var(--prime)}
+.tip-input{width:80px;height:28px;border-radius:8px;background:var(--surface2);border:1px solid var(--border);color:var(--text);padding:0 8px;font-size:0.75rem;font-family:var(--mono);outline:none;transition:border-color 0.2s}
+.tip-input:focus{border-color:var(--prime)}
+
+/* Payment Methods */
+.pay-methods{margin:16px 0}
+.pay-methods-title{font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.pay-method{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:9px;cursor:pointer;border:1px solid var(--border);background:var(--surface);margin-bottom:6px;transition:all 0.2s}
+.pay-method:hover{border-color:var(--prime);background:var(--surface2)}
+.pay-method.active{border-color:var(--prime);background:rgba(0,229,255,0.06)}
+.pay-method input{accent-color:var(--prime);cursor:pointer}
+.pm-icon{font-size:1.1rem;width:22px;text-align:center}
+.pm-label{font-size:0.83rem;font-weight:600;flex:1}
+.pm-sub{font-size:0.68rem;color:var(--muted)}
+
+/* Points redemption */
+.points-section{background:rgba(255,200,50,0.06);border:1px solid rgba(255,200,50,0.2);border-radius:var(--r);padding:12px;margin:12px 0}
+.points-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.points-info{font-size:0.8rem}
+.points-info strong{color:var(--gold)}
+.points-toggle{display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none}
+.toggle-track{width:36px;height:18px;border-radius:9px;background:var(--dim);position:relative;transition:background 0.25s;flex-shrink:0}
+.toggle-track.on{background:var(--gold)}
+.toggle-thumb{position:absolute;top:2px;left:2px;width:14px;height:14px;border-radius:50%;background:#fff;transition:left 0.25s}
+.toggle-track.on .toggle-thumb{left:20px}
+
+/* Checkout Btn */
+.btn-checkout{
+  width:100%;height:52px;border-radius:26px;margin-top:18px;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  color:#000;font-weight:800;font-size:1rem;border:none;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all 0.3s var(--ease);
+}
+.btn-checkout:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,229,255,0.4)}
+.btn-checkout:disabled{opacity:0.5;cursor:not-allowed;transform:none}
+.security-badges{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+.sec-badge{display:flex;align-items:center;gap:4px;font-size:0.68rem;color:var(--dim)}
+.sec-badge i{color:var(--green);font-size:0.7rem}
+
+/* Order Success Modal */
+.order-modal{position:fixed;inset:0;z-index:8000;background:rgba(0,0,0,0.88);backdrop-filter:blur(12px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;visibility:hidden;transition:all 0.3s}
+.order-modal.open{opacity:1;visibility:visible}
+.order-box{background:var(--bg2);border:1px solid rgba(0,229,255,0.3);border-radius:28px;width:100%;max-width:480px;padding:48px 36px;text-align:center;transform:scale(0.9);transition:transform 0.4s var(--ease)}
+.order-modal.open .order-box{transform:scale(1)}
+.order-success-icon{font-size:4rem;margin-bottom:16px;animation:bounce 0.6s var(--ease)}
+@keyframes bounce{0%{transform:scale(0)}70%{transform:scale(1.2)}100%{transform:scale(1)}}
+.order-success-title{font-size:1.8rem;font-weight:900;letter-spacing:-0.04em;margin-bottom:8px;background:linear-gradient(135deg,var(--prime),var(--prime2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.order-success-desc{font-size:0.88rem;color:var(--muted);line-height:1.7;margin-bottom:24px}
+.order-ref{font-family:var(--mono);font-size:0.85rem;color:var(--prime);background:rgba(0,229,255,0.08);border:1px solid rgba(0,229,255,0.2);border-radius:8px;padding:8px 16px;margin-bottom:24px;display:inline-block}
+.btn-back-shop{padding:12px 32px;border-radius:24px;background:linear-gradient(135deg,var(--prime),var(--prime2));color:#000;font-weight:800;font-size:0.95rem;border:none;cursor:pointer;transition:all 0.3s}
+.btn-back-shop:hover{transform:translateY(-2px);box-shadow:var(--glow)}
+
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:12px;min-width:240px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 8px 40px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;font-size:0.83rem;animation:tin 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--accent)}
+@keyframes tin{from{opacity:0;transform:translateX(20px) scale(0.9)}to{opacity:1;transform:none}}
+
+@media(max-width:860px){.cart-layout{grid-template-columns:1fr}.checkout-panel{position:static}}
+@media(max-width:480px){.cart-item{flex-wrap:wrap;gap:10px}.ci-qty-wrap{margin-left:76px}}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="grid-lines"></div>
+<div class="toast-wrap" id="tc"></div>
+
+<!-- Order Success Modal -->
+<div class="order-modal" id="order-modal">
+  <div class="order-box">
+    <div class="order-success-icon">🎉</div>
+    <div class="order-success-title">Commande confirmée !</div>
+    <p class="order-success-desc">Votre commande a été passée avec succès. Un email de confirmation avec votre facture PDF vous a été envoyé.</p>
+    <div class="order-ref" id="order-ref">CMD-XXXX</div>
+    <div style="font-size:0.8rem;color:var(--muted);margin-bottom:20px">Vos points de fidélité ont été crédités.</div>
+    <button class="btn-back-shop" onclick="window.location.href='index.html'"><i class="fas fa-store"></i> Continuer les achats</button>
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <div class="page-header">
+    <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i> Continuer mes achats</a>
+    <h1 class="page-title">Mon <span>Panier</span></h1>
+    <div class="cart-item-count" id="item-count">0 article</div>
+  </div>
+
+  <div class="cart-layout" id="cart-layout">
+    <!-- Cart items (left) -->
+    <div>
+      <div class="cart-items-wrap" id="cart-items-wrap">
+        <div class="cart-items-header">
+          <span>Articles</span>
+          <button class="btn-clear-cart" onclick="clearCart()"><i class="fas fa-trash"></i> Vider le panier</button>
+        </div>
+        <!-- Items injected here -->
+        <div class="promo-wrap">
+          <input class="promo-input" id="promo-code" placeholder="Code promotionnel (ex: WELCOME10)">
+          <button class="btn-promo" onclick="applyPromo()">Appliquer</button>
+        </div>
+        <div id="promo-result"></div>
+        <div id="cart-items-body"></div>
+      </div>
+    </div>
+
+    <!-- Checkout Panel (right) -->
+    <div class="checkout-panel">
+      <div class="cp-title">Récapitulatif de commande</div>
+
+      <div id="order-summary">
+        <div class="order-line"><span class="ol-label">Sous-total</span><span class="ol-val" id="subtotal-val">0 DH</span></div>
+        <div class="order-line" id="promo-line" style="display:none"><span class="ol-label">Promotion</span><span class="ol-val green" id="promo-val">-0 DH</span></div>
+        <div class="order-line"><span class="ol-label">Livraison</span><span class="ol-val" id="delivery-val">20 DH</span></div>
+        <div class="order-line" id="tip-line" style="display:none"><span class="ol-label">Pourboire livreur</span><span class="ol-val" id="tip-val">0 DH</span></div>
+        <div class="order-line" id="points-line" style="display:none"><span class="ol-label">Points fidélité</span><span class="ol-val green" id="points-val">-0 DH</span></div>
+        <div class="order-line total"><span>Total</span><span class="ol-val" id="total-val">0 DH</span></div>
+      </div>
+
+      <!-- Delivery -->
+      <div class="delivery-section">
+        <div class="delivery-title">Mode de livraison</div>
+        <div class="delivery-option active" onclick="selectDelivery(this,'standard',20)" id="del-standard">
+          <input type="radio" name="delivery" checked>
+          <div class="do-info"><div class="do-name">Standard Casablanca</div><div class="do-desc">24–48h</div></div>
+          <span class="do-price">20 DH</span>
+        </div>
+        <div class="delivery-option" onclick="selectDelivery(this,'express',30)" id="del-express">
+          <input type="radio" name="delivery">
+          <div class="do-info"><div class="do-name">Express Casablanca</div><div class="do-desc">Même jour</div></div>
+          <span class="do-price">30 DH</span>
+        </div>
+        <div class="delivery-option" onclick="selectDelivery(this,'national',30)" id="del-national">
+          <input type="radio" name="delivery">
+          <div class="do-info"><div class="do-name">National (hors Casa)</div><div class="do-desc">2–4 jours</div></div>
+          <span class="do-price">30 DH</span>
+        </div>
+        <div class="delivery-option" onclick="selectDelivery(this,'international',300)" id="del-intl">
+          <input type="radio" name="delivery">
+          <div class="do-info"><div class="do-name">International</div><div class="do-desc">5–10 jours + TVA</div></div>
+          <span class="do-price">300 DH</span>
+        </div>
+      </div>
+
+      <!-- Tip -->
+      <div class="tip-section">
+        <div class="tip-title">Pourboire pour le livreur (optionnel)</div>
+        <div class="tip-btns">
+          <button class="tip-btn" onclick="setTip(0,this)">Aucun</button>
+          <button class="tip-btn" onclick="setTip(5,this)">5 DH</button>
+          <button class="tip-btn" onclick="setTip(10,this)">10 DH</button>
+          <button class="tip-btn" onclick="setTip(20,this)">20 DH</button>
+          <input class="tip-input" type="number" placeholder="Autre" min="0" oninput="setTipCustom(this.value)">
+        </div>
+      </div>
+
+      <!-- Points -->
+      <div class="points-section" id="points-section">
+        <div class="points-row">
+          <div class="points-info">Vous avez <strong id="user-points">0</strong> pts → <strong id="points-discount">0</strong> DH</div>
+          <div class="points-toggle" onclick="togglePoints()">
+            <div class="toggle-track" id="points-track"><div class="toggle-thumb"></div></div>
+            <span style="font-size:0.75rem;color:var(--muted)">Utiliser</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Methods -->
+      <div class="pay-methods">
+        <div class="pay-methods-title">Mode de paiement</div>
+        <div class="pay-method active" onclick="selectPayment(this,'carte')">
+          <input type="radio" name="payment" checked>
+          <span class="pm-icon">💳</span>
+          <div><div class="pm-label">Carte bancaire</div><div class="pm-sub">Visa / Mastercard</div></div>
+        </div>
+        <div class="pay-method" onclick="selectPayment(this,'paypal')">
+          <input type="radio" name="payment">
+          <span class="pm-icon">🅿️</span>
+          <div><div class="pm-label">PayPal</div><div class="pm-sub">Paiement sécurisé</div></div>
+        </div>
+        <div class="pay-method" onclick="selectPayment(this,'crypto')">
+          <input type="radio" name="payment">
+          <span class="pm-icon">₿</span>
+          <div><div class="pm-label">Cryptomonnaie</div><div class="pm-sub">Clients fidèles avec points</div></div>
+        </div>
+      </div>
+
+      <button class="btn-checkout" id="btn-checkout" onclick="placeOrder()">
+        <i class="fas fa-lock"></i> Commander – <span id="btn-total">0 DH</span>
+      </button>
+      <div class="security-badges">
+        <div class="sec-badge"><i class="fas fa-lock"></i> SSL 256-bit</div>
+        <div class="sec-badge"><i class="fas fa-shield-alt"></i> Paiement sécurisé</div>
+        <div class="sec-badge"><i class="fas fa-rotate-left"></i> Retour 7–15j</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── State
+let cartItems = [];
+let deliveryCost = 20;
+let tipAmount = 0;
+let promoDiscount = 0;
+let promoCode = '';
+let usePoints = false;
+let userPoints = 0;
+let paymentMethod = 'carte';
+
+// ── Service emoji mapping
+const SERVICE_EMOJI = {
+  productox:'🖥️', formationox:'🎓', kimox:'📡',
+  gamejobox:'🎮', outfitox:'👕', creatbox:'🌐'
+};
+
+// ── Load cart from localStorage (demo) or API
+function loadCart() {
+  const stored = localStorage.getItem('mpc_demo_cart');
+  if (stored) {
+    cartItems = JSON.parse(stored);
+  } else {
+    // Demo items
+    cartItems = [
+      { id: 1, service: 'productox', name: 'HP Pavilion 15', price: 5900, qty: 1, options: 'Noir', emoji: '💻' },
+      { id: 2, service: 'formationox', name: 'Cybersécurité Fondamentale', price: 800, qty: 1, options: 'Formation', emoji: '🔐' },
+      { id: 3, service: 'kimox', name: 'Fibre 100 Mbps', price: 500, qty: 1, options: '1 mois', emoji: '📡' },
+    ];
+    saveCart();
+  }
+  // User points (demo)
+  userPoints = 450;
+  document.getElementById('user-points').textContent = userPoints;
+  document.getElementById('points-discount').textContent = Math.floor(userPoints / 100) * 10;
+  renderCart();
+}
+
+function saveCart() {
+  localStorage.setItem('mpc_demo_cart', JSON.stringify(cartItems));
+}
+
+function renderCart() {
+  const body = document.getElementById('cart-items-body');
+  const count = cartItems.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('item-count').textContent = `${count} article${count !== 1 ? 's' : ''}`;
+
+  if (cartItems.length === 0) {
+    body.innerHTML = `<div class="cart-empty">
+      <div class="cart-empty-icon">🛒</div>
+      <div class="cart-empty-title">Votre panier est vide</div>
+      <div class="cart-empty-desc">Découvrez nos produits et services</div>
+      <a href="index.html" class="btn-shop"><i class="fas fa-store"></i> Explorer les services</a>
+    </div>`;
+    document.getElementById('btn-checkout').disabled = true;
+    updateSummary();
+    return;
+  }
+
+  document.getElementById('btn-checkout').disabled = false;
+  body.innerHTML = cartItems.map((item, idx) => `
+  <div class="cart-item">
+    <div class="ci-img">${item.emoji || SERVICE_EMOJI[item.service] || '📦'}</div>
+    <div class="ci-info">
+      <div class="ci-service">${item.service}</div>
+      <div class="ci-name" title="${item.name}">${item.name}</div>
+      ${item.options ? `<div class="ci-meta">${item.options}</div>` : ''}
+    </div>
+    <div class="ci-qty-wrap">
+      <button class="ci-qty-btn" onclick="changeQty(${idx},-1)">−</button>
+      <span class="ci-qty-num">${item.qty}</span>
+      <button class="ci-qty-btn" onclick="changeQty(${idx},1)">+</button>
+    </div>
+    <div class="ci-price">${(item.price * item.qty).toLocaleString('fr-FR')} DH</div>
+    <button class="ci-remove" onclick="removeItem(${idx})" title="Supprimer"><i class="fas fa-times"></i></button>
+  </div>`).join('');
+
+  updateSummary();
+}
+
+function changeQty(idx, delta) {
+  cartItems[idx].qty = Math.max(1, cartItems[idx].qty + delta);
+  saveCart();
+  renderCart();
+}
+
+function removeItem(idx) {
+  cartItems.splice(idx, 1);
+  saveCart();
+  renderCart();
+  toast('🗑 Article retiré du panier');
+}
+
+function clearCart() {
+  if (!confirm('Vider le panier ?')) return;
+  cartItems = [];
+  saveCart();
+  renderCart();
+  toast('🗑 Panier vidé');
+}
+
+// ── Promo
+const PROMOS = {
+  'WELCOME10': { type: 'percent', val: 10, label: '-10%' },
+  'GAMING20':  { type: 'percent', val: 20, label: '-20%' },
+  'LIVRAISON0':{ type: 'delivery', val: 0,  label: 'Livraison gratuite' },
+};
+
+function applyPromo() {
+  const code = document.getElementById('promo-code').value.trim().toUpperCase();
+  const result = document.getElementById('promo-result');
+  if (!PROMOS[code]) {
+    result.innerHTML = '<div style="padding:8px 20px;font-size:0.78rem;color:var(--accent)">⚠️ Code promo invalide</div>';
+    return;
+  }
+  promoCode = code;
+  const p = PROMOS[code];
+  result.innerHTML = `<div class="promo-success"><i class="fas fa-check-circle"></i> Code "${code}" appliqué : ${p.label}</div>`;
+  document.getElementById('promo-code').disabled = true;
+  updateSummary();
+  toast(`🎟 Promo "${code}" appliquée !`);
+}
+
+// ── Delivery
+function selectDelivery(el, type, cost) {
+  document.querySelectorAll('.delivery-option').forEach(d => {
+    d.classList.remove('active');
+    d.querySelector('input').checked = false;
+  });
+  el.classList.add('active');
+  el.querySelector('input').checked = true;
+  if (promoCode === 'LIVRAISON0') { deliveryCost = 0; }
+  else { deliveryCost = cost; }
+  updateSummary();
+}
+
+// ── Tip
+function setTip(amount, btn) {
+  tipAmount = amount;
+  document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.querySelector('.tip-input').value = '';
+  updateSummary();
+}
+function setTipCustom(v) {
+  tipAmount = Math.max(0, parseFloat(v) || 0);
+  document.querySelectorAll('.tip-btn').forEach(b => b.classList.remove('active'));
+  updateSummary();
+}
+
+// ── Points
+function togglePoints() {
+  usePoints = !usePoints;
+  document.getElementById('points-track').classList.toggle('on', usePoints);
+  updateSummary();
+}
+
+// ── Payment
+function selectPayment(el, method) {
+  document.querySelectorAll('.pay-method').forEach(m => {
+    m.classList.remove('active');
+    m.querySelector('input').checked = false;
+  });
+  el.classList.add('active');
+  el.querySelector('input').checked = true;
+  paymentMethod = method;
+}
+
+// ── Summary
+function updateSummary() {
+  const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+  let promo = 0;
+  if (promoCode) {
+    const p = PROMOS[promoCode];
+    if (p.type === 'percent') promo = Math.round(subtotal * p.val / 100);
+    else if (p.type === 'delivery') { deliveryCost = 0; }
+  }
+  const pointsReduction = usePoints ? Math.min(Math.floor(userPoints / 100) * 10, subtotal) : 0;
+  const total = Math.max(0, subtotal - promo + deliveryCost + tipAmount - pointsReduction);
+
+  document.getElementById('subtotal-val').textContent = subtotal.toLocaleString('fr-FR') + ' DH';
+  document.getElementById('delivery-val').textContent = deliveryCost === 0 ? '🎁 Gratuit' : deliveryCost + ' DH';
+
+  const promoLine = document.getElementById('promo-line');
+  promoLine.style.display = promo > 0 ? '' : 'none';
+  document.getElementById('promo-val').textContent = '-' + promo.toLocaleString('fr-FR') + ' DH';
+
+  const tipLine = document.getElementById('tip-line');
+  tipLine.style.display = tipAmount > 0 ? '' : 'none';
+  document.getElementById('tip-val').textContent = tipAmount + ' DH';
+
+  const pointsLine = document.getElementById('points-line');
+  pointsLine.style.display = usePoints && pointsReduction > 0 ? '' : 'none';
+  document.getElementById('points-val').textContent = '-' + pointsReduction + ' DH';
+
+  document.getElementById('total-val').textContent = total.toLocaleString('fr-FR') + ' DH';
+  document.getElementById('btn-total').textContent = total.toLocaleString('fr-FR') + ' DH';
+}
+
+// ── Place Order
+function placeOrder() {
+  if (cartItems.length === 0) { toast('Votre panier est vide', 'err'); return; }
+
+  const btn = document.getElementById('btn-checkout');
+  btn.disabled = true;
+  btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement…';
+
+  const subtotal = cartItems.reduce((s, i) => s + i.price * i.qty, 0);
+
+  setTimeout(() => {
+    const orderRef = 'CMD-' + Math.floor(1000 + Math.random() * 9000);
+    document.getElementById('order-ref').textContent = orderRef;
+    document.getElementById('order-modal').classList.add('open');
+
+    // Clear cart
+    cartItems = [];
+    saveCart();
+
+    btn.innerHTML = '<i class="fas fa-lock"></i> Commander';
+    btn.disabled = false;
+  }, 2000);
+}
+
+// ── Toast
+function toast(msg, type = 'ok') {
+  const tc = document.getElementById('tc');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.textContent = msg;
+  tc.appendChild(t);
+  setTimeout(() => t.remove(), 3200);
+}
+
+// ── Init
+loadCart();
+</script>
+</body>
+</html>

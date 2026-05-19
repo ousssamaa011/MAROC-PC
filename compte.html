@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon Compte – Maroc PC</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#060610;--bg2:#0c0c1e;--bg3:#0e0e28;
+  --surface:rgba(255,255,255,0.03);--surface2:rgba(255,255,255,0.06);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --prime:#00e5ff;--prime2:#0090ff;--accent:#ff3c6e;
+  --gold:#ffc832;--green:#00ff88;--purple:#9d4edd;
+  --text:#e8eaed;--muted:#8892a0;--dim:#4a5568;
+  --font:'Exo 2',sans-serif;--mono:'JetBrains Mono',monospace;
+  --nav-h:72px;--r:12px;--r2:20px;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+
+.bg-fx{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse 60% 40% at 20% -10%,rgba(0,144,255,0.08),transparent 60%),var(--bg);pointer-events:none}
+.page-wrap{position:relative;z-index:10;max-width:1100px;margin:0 auto;padding:calc(var(--nav-h)+40px) 24px 80px;display:grid;grid-template-columns:260px 1fr;gap:24px}
+
+/* Sidebar */
+.account-sidebar{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:24px;
+  height:fit-content;position:sticky;top:calc(var(--nav-h)+20px);
+}
+.user-card{text-align:center;margin-bottom:24px;padding-bottom:20px;border-bottom:1px solid var(--border)}
+.user-avatar{
+  width:72px;height:72px;border-radius:50%;margin:0 auto 12px;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.8rem;font-weight:800;color:#000;
+  box-shadow:0 0 25px rgba(0,229,255,0.3);
+}
+.user-name{font-size:1rem;font-weight:700;margin-bottom:2px}
+.user-email{font-size:0.75rem;color:var(--muted);margin-bottom:10px}
+.user-badge{
+  display:inline-flex;align-items:center;gap:5px;
+  padding:3px 12px;border-radius:12px;font-size:0.72rem;font-weight:700;
+  font-family:var(--mono);letter-spacing:0.06em;
+}
+.badge-premium{background:rgba(255,200,50,0.15);border:1px solid rgba(255,200,50,0.3);color:var(--gold)}
+.badge-free{background:var(--surface2);border:1px solid var(--border);color:var(--muted)}
+
+.points-display{
+  background:rgba(0,229,255,0.06);border:1px solid rgba(0,229,255,0.15);
+  border-radius:var(--r);padding:12px;text-align:center;margin-bottom:20px;
+}
+.points-num{font-size:1.8rem;font-weight:900;font-family:var(--mono);background:linear-gradient(135deg,var(--prime),var(--prime2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.points-label{font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.08em}
+
+.nav-menu{display:flex;flex-direction:column;gap:2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;font-size:0.85rem;font-weight:600;color:var(--muted);transition:all 0.2s}
+.nav-item:hover{background:var(--surface2);color:var(--text)}
+.nav-item.active{background:rgba(0,229,255,0.1);color:var(--prime)}
+.nav-item i{width:16px;text-align:center;font-size:0.82rem}
+.nav-item .nav-badge{margin-left:auto;font-size:0.65rem;background:var(--accent);color:#fff;padding:1px 6px;border-radius:8px;font-weight:700}
+
+.btn-logout{width:100%;height:38px;border-radius:9px;background:rgba(255,60,110,0.08);border:1px solid rgba(255,60,110,0.2);color:var(--accent);font-size:0.83rem;font-weight:600;cursor:pointer;margin-top:16px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn-logout:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* Content panels */
+.account-content{display:flex;flex-direction:column;gap:20px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);overflow:hidden}
+.panel-header{padding:18px 22px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.panel-title{font-size:1rem;font-weight:700;display:flex;align-items:center;gap:8px}
+.panel-title i{color:var(--prime);font-size:0.9rem}
+.panel-body{padding:22px}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.stat-card{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:16px;text-align:center;transition:all 0.3s var(--ease)}
+.stat-card:hover{border-color:var(--prime);transform:translateY(-3px)}
+.stat-num{font-size:1.6rem;font-weight:900;font-family:var(--mono);background:linear-gradient(135deg,var(--prime),var(--prime2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.stat-label{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+
+/* Orders table */
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+th{padding:10px 14px;text-align:left;font-size:0.7rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+tbody tr:last-child{border:none}
+tbody tr:hover{background:var(--surface2)}
+td{padding:10px 14px;font-size:0.83rem}
+.status-badge{padding:3px 9px;border-radius:9px;font-size:0.68rem;font-weight:700;font-family:var(--mono);text-transform:uppercase}
+.s-ok{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.2)}
+.s-pending{background:rgba(255,200,50,0.1);color:var(--gold);border:1px solid rgba(255,200,50,0.2)}
+.s-cancel{background:rgba(255,60,110,0.1);color:var(--accent);border:1px solid rgba(255,60,110,0.2)}
+
+/* Profile form */
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-field{display:flex;flex-direction:column;gap:5px}
+.f-field.full{grid-column:1/-1}
+.f-label{font-size:0.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;font-family:var(--mono)}
+.f-input{height:42px;border-radius:9px;border:1px solid var(--border);background:var(--surface2);color:var(--text);padding:0 12px;font-size:0.85rem;font-family:inherit;outline:none;transition:border-color 0.25s}
+.f-input:focus{border-color:var(--prime);box-shadow:0 0 0 3px rgba(0,229,255,0.1)}
+.btn-save{padding:10px 24px;border-radius:20px;background:linear-gradient(135deg,var(--prime),var(--prime2));color:#000;font-weight:700;font-size:0.88rem;border:none;cursor:pointer;transition:all 0.3s;margin-top:6px;display:inline-flex;align-items:center;gap:7px}
+.btn-save:hover{transform:translateY(-2px);box-shadow:0 0 20px rgba(0,229,255,0.3)}
+
+/* Points history */
+.points-history{display:flex;flex-direction:column;gap:8px}
+.ph-item{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--border)}
+.ph-icon{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.9rem;flex-shrink:0}
+.ph-icon.gain{background:rgba(0,255,136,0.12);color:var(--green)}
+.ph-icon.spent{background:rgba(255,60,110,0.12);color:var(--accent)}
+.ph-info{flex:1}
+.ph-desc{font-size:0.83rem;font-weight:600}
+.ph-date{font-size:0.7rem;color:var(--muted);font-family:var(--mono)}
+.ph-points{font-family:var(--mono);font-weight:800;font-size:0.9rem}
+.ph-points.pos{color:var(--green)}
+.ph-points.neg{color:var(--accent)}
+
+/* Premium section */
+.premium-card{background:linear-gradient(135deg,rgba(157,78,221,0.1),rgba(100,0,200,0.05));border:1px solid rgba(157,78,221,0.3);border-radius:var(--r2);padding:24px;display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.premium-icon{font-size:3rem;flex-shrink:0}
+.premium-info{flex:1}
+.premium-title{font-size:1.1rem;font-weight:800;color:#c084fc;margin-bottom:4px}
+.premium-desc{font-size:0.83rem;color:var(--muted);line-height:1.6}
+.btn-premium-action{padding:10px 22px;border-radius:20px;font-weight:700;font-size:0.85rem;cursor:pointer;transition:all 0.25s;border:none}
+.btn-go-premium{background:linear-gradient(135deg,var(--purple),#7b2fff);color:#fff}
+.btn-go-premium:hover{transform:scale(1.05);box-shadow:0 0 20px rgba(157,78,221,0.4)}
+.btn-cancel-premium{background:rgba(255,60,110,0.1);border:1px solid rgba(255,60,110,0.25);color:var(--accent)}
+.btn-cancel-premium:hover{background:var(--accent);color:#fff}
+
+/* Formations access */
+.formations-list{display:flex;flex-direction:column;gap:8px}
+.form-access-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--border);transition:all 0.2s;cursor:pointer}
+.form-access-item:hover{border-color:var(--prime);background:rgba(0,229,255,0.05)}
+.fa-emoji{font-size:1.4rem;flex-shrink:0}
+.fa-info{flex:1}
+.fa-title{font-size:0.87rem;font-weight:700}
+.fa-progress{font-size:0.72rem;color:var(--muted);display:flex;align-items:center;gap:6px;margin-top:3px}
+.progress-bar{height:4px;border-radius:2px;background:var(--surface);flex:1;overflow:hidden}
+.progress-fill{height:100%;border-radius:2px;background:linear-gradient(90deg,var(--prime),var(--prime2))}
+.fa-action{font-size:0.78rem;color:var(--prime);font-weight:600;white-space:nowrap}
+
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:12px 18px;border-radius:12px;min-width:240px;background:var(--bg2);border:1px solid var(--border2);box-shadow:0 8px 40px rgba(0,0,0,0.5);display:flex;align-items:center;gap:10px;font-size:0.83rem;animation:tin 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--accent)}
+@keyframes tin{from{opacity:0;transform:translateX(20px) scale(0.9)}to{opacity:1;transform:none}}
+
+@media(max-width:860px){.page-wrap{grid-template-columns:1fr}.account-sidebar{position:static}.stats-row{grid-template-columns:1fr 1fr}}
+@media(max-width:480px){.form-grid{grid-template-columns:1fr}.stats-row{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="bg-fx"></div>
+<div class="toast-wrap" id="tc"></div>
+
+<div class="page-wrap">
+
+  <!-- Sidebar -->
+  <div class="account-sidebar">
+    <div class="user-card">
+      <div class="user-avatar" id="user-initials">MA</div>
+      <div class="user-name" id="user-name">Mohammed Alami</div>
+      <div class="user-email" id="user-email">m.alami@gmail.com</div>
+      <span class="user-badge" id="user-badge"></span>
+    </div>
+
+    <div class="points-display">
+      <div class="points-num" id="points-display">450</div>
+      <div class="points-label">Points de fidélité</div>
+    </div>
+
+    <div class="nav-menu">
+      <div class="nav-item active" onclick="showPanel('overview',this)"><i class="fas fa-home"></i> Vue d'ensemble</div>
+      <div class="nav-item" onclick="showPanel('orders',this)"><i class="fas fa-shopping-bag"></i> Mes commandes <span class="nav-badge" id="orders-badge">3</span></div>
+      <div class="nav-item" onclick="showPanel('formations',this)"><i class="fas fa-graduation-cap"></i> Mes formations</div>
+      <div class="nav-item" onclick="showPanel('points',this)"><i class="fas fa-star"></i> Points & Fidélité</div>
+      <div class="nav-item" onclick="showPanel('premium',this)"><i class="fas fa-crown"></i> Abonnement</div>
+      <div class="nav-item" onclick="showPanel('profile',this)"><i class="fas fa-user-edit"></i> Mon profil</div>
+      <div class="nav-item" onclick="showPanel('security',this)"><i class="fas fa-shield-alt"></i> Sécurité</div>
+    </div>
+
+    <button class="btn-logout" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Déconnexion</button>
+  </div>
+
+  <!-- Content -->
+  <div class="account-content" id="account-content"></div>
+</div>
+
+<script>
+// Demo user data
+const USER = {
+  name: 'Mohammed Alami', email: 'm.alami@gmail.com',
+  phone: '+212 636 259 326', isPremium: false, points: 450,
+  since: 'Janvier 2025', orders: 3, formations: 2,
+};
+
+const PANELS = {
+  overview: renderOverview,
+  orders: renderOrders,
+  formations: renderFormations,
+  points: renderPoints,
+  premium: renderPremium,
+  profile: renderProfile,
+  security: renderSecurity,
+};
+
+function init(){
+  const initials = USER.name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  document.getElementById('user-initials').textContent = initials;
+  document.getElementById('user-name').textContent = USER.name;
+  document.getElementById('user-email').textContent = USER.email;
+  document.getElementById('points-display').textContent = USER.points;
+  const badge = document.getElementById('user-badge');
+  badge.textContent = USER.isPremium ? '⭐ Premium' : 'Compte Gratuit';
+  badge.className = 'user-badge ' + (USER.isPremium ? 'badge-premium' : 'badge-free');
+  showPanel('overview', document.querySelector('.nav-item'));
+}
+
+function showPanel(name, el){
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));
+  if(el) el.classList.add('active');
+  document.getElementById('account-content').innerHTML = PANELS[name]();
+}
+
+function renderOverview(){
+  return `
+  <div class="stats-row">
+    <div class="stat-card"><div class="stat-num">${USER.orders}</div><div class="stat-label">Commandes</div></div>
+    <div class="stat-card"><div class="stat-num">${USER.formations}</div><div class="stat-label">Formations</div></div>
+    <div class="stat-card"><div class="stat-num">${USER.points}</div><div class="stat-label">Points</div></div>
+    <div class="stat-card"><div class="stat-num" style="font-size:1rem">${USER.since}</div><div class="stat-label">Membre depuis</div></div>
+  </div>
+  <div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-shopping-bag"></i> Dernières commandes</div></div>
+    <div class="panel-body">${ordersTable()}</div>
+  </div>
+  <div class="panel" style="margin-top:0">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-graduation-cap"></i> Mes formations en cours</div></div>
+    <div class="panel-body">${formationsList()}</div>
+  </div>`;
+}
+
+function renderOrders(){
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-shopping-bag"></i> Toutes mes commandes (${USER.orders})</div></div>
+    <div class="panel-body">${ordersTable(true)}</div>
+  </div>`;
+}
+
+function ordersTable(all=false){
+  const orders=[
+    {ref:'CMD-1043',items:'HP Pavilion 15',total:'5 900',statut:'livree',date:'02/05/2025',service:'Productox'},
+    {ref:'CMD-1038',items:'Cybersécurité Fondamentale',total:'800',statut:'confirmee',date:'28/04/2025',service:'Formationox'},
+    {ref:'CMD-1034',items:'T-Shirt Classic + Casquette',total:'180',statut:'en_attente',date:'20/04/2025',service:'Outfitox'},
+  ];
+  const statusMap={livree:['s-ok','Livrée'],confirmee:['s-ok','Confirmée'],en_attente:['s-pending','En attente'],annulee:['s-cancel','Annulée']};
+  return `<table><thead><tr><th>Référence</th><th>Articles</th><th>Service</th><th>Total</th><th>Statut</th><th>Date</th><th></th></tr></thead><tbody>
+  ${orders.map(o=>{const [cls,label]=statusMap[o.statut]||['s-pending',o.statut];return `<tr>
+    <td style="font-family:var(--mono);font-size:0.75rem;color:var(--prime)">${o.ref}</td>
+    <td style="font-weight:600;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.items}</td>
+    <td style="font-size:0.75rem;color:var(--muted)">${o.service}</td>
+    <td style="font-family:var(--mono);font-weight:700">${o.total} DH</td>
+    <td><span class="status-badge ${cls}">${label}</span></td>
+    <td style="font-family:var(--mono);font-size:0.72rem;color:var(--muted)">${o.date}</td>
+    <td><button onclick="toast('📄 Facture ${o.ref} téléchargée')" style="background:none;border:1px solid var(--border);color:var(--muted);padding:4px 8px;border-radius:6px;cursor:pointer;font-size:0.72rem;transition:all 0.2s" onmouseenter="this.style.borderColor='var(--prime)'" onmouseleave="this.style.borderColor='var(--border)'"><i class="fas fa-file-pdf"></i></button></td>
+  </tr>`;}).join('')}
+  </tbody></table>`;
+}
+
+function renderFormations(){
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-graduation-cap"></i> Mes formations (${USER.formations})</div></div>
+    <div class="panel-body">${formationsList(true)}</div>
+  </div>`;
+}
+
+function formationsList(full=false){
+  const fms=[
+    {emoji:'🔐',title:'Cybersécurité Fondamentale',progress:65,modules:'7/10',certif:false},
+    {emoji:'🌐',title:'Développement Web Full Stack',progress:30,modules:'6/20',certif:false},
+  ];
+  return `<div class="formations-list">${fms.map(f=>`
+  <div class="form-access-item" onclick="toast('🎓 Accès à la formation : ${f.title}')">
+    <div class="fa-emoji">${f.emoji}</div>
+    <div class="fa-info">
+      <div class="fa-title">${f.title}</div>
+      <div class="fa-progress">
+        <span style="color:var(--prime);font-family:var(--mono);font-size:0.68rem">${f.progress}%</span>
+        <div class="progress-bar"><div class="progress-fill" style="width:${f.progress}%"></div></div>
+        <span>${f.modules} modules</span>
+      </div>
+    </div>
+    <div class="fa-action">Continuer <i class="fas fa-arrow-right" style="font-size:0.65rem"></i></div>
+  </div>`).join('')}</div>`;
+}
+
+function renderPoints(){
+  const history=[
+    {type:'gain',desc:'Achat HP Pavilion 15',date:'02/05/2025',pts:+590},
+    {type:'gain',desc:'Achat Formation Cybersécurité',date:'28/04/2025',pts:+80},
+    {type:'gain',desc:'Bonus activation complet',date:'15/04/2025',pts:+100},
+    {type:'spent',desc:'Réduction utilisée',date:'01/04/2025',pts:-200},
+    {type:'gain',desc:'Achat Casquette + T-Shirt',date:'20/03/2025',pts:+18},
+  ];
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-star"></i> Points de fidélité</div></div>
+    <div class="panel-body">
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;margin-bottom:20px">
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:900;font-family:var(--mono);background:linear-gradient(135deg,var(--prime),var(--prime2));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">${USER.points}</div>
+          <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Points disponibles</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:900;font-family:var(--mono);color:var(--gold)">${Math.floor(USER.points/100)*10} DH</div>
+          <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Valeur en remise</div>
+        </div>
+        <div style="background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:14px;text-align:center">
+          <div style="font-size:1.8rem;font-weight:900;font-family:var(--mono);color:var(--green)">788</div>
+          <div style="font-size:0.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em">Total accumulé</div>
+        </div>
+      </div>
+      <div style="font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Historique</div>
+      <div class="points-history">
+        ${history.map(h=>`<div class="ph-item">
+          <div class="ph-icon ${h.type}">${h.type==='gain'?'<i class="fas fa-plus"></i>':'<i class="fas fa-minus"></i>'}</div>
+          <div class="ph-info"><div class="ph-desc">${h.desc}</div><div class="ph-date">${h.date}</div></div>
+          <div class="ph-points ${h.pts>0?'pos':'neg'}">${h.pts>0?'+':''}${h.pts} pts</div>
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderPremium(){
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-crown"></i> Mon abonnement</div></div>
+    <div class="panel-body">
+      <div class="premium-card">
+        <div class="premium-icon">${USER.isPremium?'⭐':'🔒'}</div>
+        <div class="premium-info">
+          ${USER.isPremium
+            ? `<div class="premium-title">Membre Premium actif</div>
+               <div class="premium-desc">Accès complet à Cafebox, aide au placement de stages, support prioritaire et avantages fidélité ×2. Premium depuis Janvier 2025.</div>`
+            : `<div class="premium-title">Passez à Premium</div>
+               <div class="premium-desc">Débloquez Cafebox, l'aide au placement de stages, le support prioritaire et les avantages fidélité ×2 pour seulement 300 DH.</div>`
+          }
+        </div>
+        ${USER.isPremium
+          ? `<button class="btn-premium-action btn-cancel-premium" onclick="if(confirm('Résilier votre abonnement Premium ?'))toast('✅ Abonnement résilié','err')">Résilier</button>`
+          : `<button class="btn-premium-action btn-go-premium" onclick="window.location.href='services/premium/'">⭐ Devenir Premium</button>`
+        }
+      </div>
+      <div style="margin-top:20px">
+        <div style="font-size:0.78rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px">Avantages Premium</div>
+        ${['Accès Cafebox – Communauté privée','Aide placement stages (Maroc & International)','Support client prioritaire (réponse < 2h)','Points fidélité ×2 sur chaque achat','Réductions exclusives Kimox','Contenus exclusifs Informatox'].map(a=>`<div style="display:flex;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--border);font-size:0.83rem"><i class="fas fa-check" style="color:${USER.isPremium?'var(--green)':'var(--dim)'}"></i><span style="color:${USER.isPremium?'var(--text)':'var(--muted)'}">${a}</span></div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function renderProfile(){
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-user-edit"></i> Modifier mon profil</div></div>
+    <div class="panel-body">
+      <div class="form-grid">
+        <div class="f-field"><div class="f-label">Prénom</div><input class="f-input" value="Mohammed"></div>
+        <div class="f-field"><div class="f-label">Nom</div><input class="f-input" value="Alami"></div>
+        <div class="f-field"><div class="f-label">Email</div><input class="f-input" type="email" value="${USER.email}"></div>
+        <div class="f-field"><div class="f-label">Téléphone</div><input class="f-input" value="${USER.phone}"></div>
+        <div class="f-field full"><div class="f-label">Adresse de livraison</div><input class="f-input" placeholder="Votre adresse complète"></div>
+        <div class="f-field"><div class="f-label">Ville</div><input class="f-input" placeholder="Casablanca"></div>
+        <div class="f-field"><div class="f-label">Code postal</div><input class="f-input" placeholder="20000"></div>
+        <div class="f-field"><div class="f-label">Pays</div><select class="f-input" style="cursor:pointer"><option>Maroc</option><option>France</option><option>Espagne</option><option>Autre</option></select></div>
+      </div>
+      <button class="btn-save" onclick="toast('✅ Profil mis à jour avec succès')"><i class="fas fa-save"></i> Enregistrer les modifications</button>
+    </div>
+  </div>`;
+}
+
+function renderSecurity(){
+  return `<div class="panel">
+    <div class="panel-header"><div class="panel-title"><i class="fas fa-shield-alt"></i> Sécurité du compte</div></div>
+    <div class="panel-body">
+      <div style="margin-bottom:24px">
+        <div style="font-size:0.82rem;font-weight:700;margin-bottom:14px">Changer de mot de passe</div>
+        <div class="form-grid">
+          <div class="f-field full"><div class="f-label">Mot de passe actuel</div><input class="f-input" type="password" placeholder="••••••••"></div>
+          <div class="f-field"><div class="f-label">Nouveau mot de passe</div><input class="f-input" type="password" placeholder="Min. 8 caractères"></div>
+          <div class="f-field"><div class="f-label">Confirmer</div><input class="f-input" type="password" placeholder="••••••••"></div>
+        </div>
+        <button class="btn-save" style="margin-top:12px" onclick="toast('🔒 Mot de passe modifié avec succès')"><i class="fas fa-lock"></i> Mettre à jour</button>
+      </div>
+      <hr style="border:none;border-top:1px solid var(--border);margin:20px 0">
+      <div>
+        <div style="font-size:0.82rem;font-weight:700;margin-bottom:4px">Sessions actives</div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px">Appareils connectés à votre compte</div>
+        ${[{device:'PC Windows – Chrome',location:'Casablanca, MA',time:'Maintenant',current:true},{device:'iPhone 14 – Safari',location:'Rabat, MA',time:'Il y a 2 heures',current:false}].map(s=>`
+        <div style="display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:var(--r);background:var(--surface2);border:1px solid var(--border);margin-bottom:6px">
+          <i class="fas fa-${s.device.includes('iPhone')?'mobile-alt':'desktop'}" style="color:var(--prime);font-size:1rem;width:20px;text-align:center"></i>
+          <div style="flex:1"><div style="font-size:0.83rem;font-weight:600">${s.device}</div><div style="font-size:0.72rem;color:var(--muted)">${s.location} · ${s.time}</div></div>
+          ${s.current?'<span style="font-size:0.7rem;background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.2);color:var(--green);padding:2px 8px;border-radius:8px;font-family:var(--mono)">Actuel</span>':'<button onclick="toast(\'Session déconnectée\')" style="background:none;border:1px solid var(--border);color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;font-size:0.72px;transition:all 0.2s" onmouseenter="this.style.borderColor=\'var(--accent)\'" onmouseleave="this.style.borderColor=\'var(--border)\'">Déconnecter</button>'}
+        </div>`).join('')}
+      </div>
+    </div>
+  </div>`;
+}
+
+function logout(){
+  if(confirm('Vous déconnecter ?')) {
+    fetch('api/auth.php',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'logout'})})
+    .then(()=>window.location.href='index.html');
+  }
+}
+
+function toast(msg, type='ok'){
+  const tc=document.getElementById('tc');
+  const t=document.createElement('div');t.className=`toast ${type}`;t.textContent=msg;tc.appendChild(t);
+  setTimeout(()=>t.remove(),3200);
+}
+
+init();
+</script>
+</body>
+</html>

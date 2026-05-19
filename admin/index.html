@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin – OMNI Backoffice | Maroc PC</title>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{
+  --bg:#050510;--bg2:#0a0a1e;--bg3:#0e0e28;
+  --surface:rgba(255,255,255,0.035);--surface2:rgba(255,255,255,0.07);
+  --border:rgba(255,255,255,0.08);--border2:rgba(255,255,255,0.14);
+  --prime:#00e5ff;--prime2:#0090ff;--accent:#ff3c6e;--gold:#ffc832;
+  --green:#00ff88;--purple:#9d4edd;--orange:#ff9a00;
+  --text:#e8eaed;--muted:#8892a0;--dim:#4a5568;
+  --sidebar-w:260px;
+  --font:'Exo 2',sans-serif;--mono:'JetBrains Mono',monospace;
+  --r:10px;--r2:16px;--ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;display:flex}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+
+/* ── Login Screen ── */
+#login-screen{
+  position:fixed;inset:0;z-index:9999;
+  background:var(--bg);
+  display:flex;align-items:center;justify-content:center;
+  padding:24px;
+}
+.login-card{
+  width:100%;max-width:420px;
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:24px;padding:48px 40px;
+  box-shadow:0 40px 100px rgba(0,0,0,0.7);
+  text-align:center;
+}
+.login-logo{
+  font-size:3rem;margin-bottom:8px;
+  animation:float 3s ease-in-out infinite;
+}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.login-title{font-size:1.8rem;font-weight:900;letter-spacing:-0.04em;margin-bottom:4px}
+.login-sub{font-size:0.82rem;color:var(--muted);margin-bottom:32px;font-family:var(--mono);letter-spacing:0.08em}
+.login-field{margin-bottom:14px;text-align:left}
+.login-label{font-size:0.75rem;font-weight:600;color:var(--muted);letter-spacing:0.06em;text-transform:uppercase;display:block;margin-bottom:6px}
+.login-input{
+  width:100%;height:46px;border-radius:12px;
+  background:var(--surface);border:1px solid var(--border);
+  padding:0 16px;color:var(--text);font-size:0.9rem;font-family:inherit;outline:none;
+  transition:border-color 0.25s,box-shadow 0.25s;
+}
+.login-input:focus{border-color:var(--prime);box-shadow:0 0 0 3px rgba(0,229,255,0.12)}
+.totp-hint{font-size:0.72rem;color:var(--muted);margin-top:4px;font-family:var(--mono)}
+.login-btn{
+  width:100%;height:52px;border-radius:26px;margin-top:8px;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  color:#000;font-weight:800;font-size:1rem;border:none;cursor:pointer;
+  transition:all 0.3s var(--ease);
+}
+.login-btn:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,229,255,0.4)}
+.login-err{color:var(--accent);font-size:0.82rem;margin-top:10px;min-height:20px;font-family:var(--mono)}
+.access-denied{
+  color:var(--accent);font-size:1rem;font-weight:700;
+  font-family:var(--mono);margin-top:10px;letter-spacing:0.05em;
+}
+
+/* ── Sidebar ── */
+.sidebar{
+  width:var(--sidebar-w);height:100vh;
+  position:fixed;left:0;top:0;z-index:100;
+  background:var(--bg2);
+  border-right:1px solid var(--border);
+  display:flex;flex-direction:column;
+  overflow-y:auto;scrollbar-width:none;
+  transition:transform 0.4s var(--ease);
+}
+.sidebar::-webkit-scrollbar{display:none}
+
+.sb-brand{
+  padding:24px 20px 16px;
+  border-bottom:1px solid var(--border);
+}
+.sb-logo{
+  display:flex;align-items:center;gap:10px;margin-bottom:4px;
+}
+.sb-logo-icon{
+  width:36px;height:36px;border-radius:10px;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:1.1rem;color:#000;font-weight:900;
+  font-family:var(--mono);
+}
+.sb-logo-text{font-size:1rem;font-weight:800;letter-spacing:-0.03em}
+.sb-version{font-size:0.65rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em}
+
+.sb-section{padding:12px 12px 4px;font-size:0.65rem;font-family:var(--mono);color:var(--dim);letter-spacing:0.14em;text-transform:uppercase}
+
+.sb-item{
+  display:flex;align-items:center;gap:10px;
+  padding:9px 14px;border-radius:var(--r);
+  margin:1px 8px;cursor:pointer;
+  font-size:0.85rem;font-weight:600;color:var(--muted);
+  transition:all 0.22s;
+  position:relative;
+}
+.sb-item:hover{background:var(--surface2);color:var(--text)}
+.sb-item.active{background:rgba(0,229,255,0.1);color:var(--prime)}
+.sb-item.active::before{
+  content:'';position:absolute;left:0;top:20%;bottom:20%;
+  width:3px;border-radius:2px;background:var(--prime);
+}
+.sb-item i{width:18px;text-align:center;font-size:0.85rem}
+.sb-badge{margin-left:auto;font-size:0.68rem;font-family:var(--mono);padding:2px 7px;border-radius:10px;background:var(--accent);color:#fff}
+
+.sb-footer{
+  margin-top:auto;padding:16px;
+  border-top:1px solid var(--border);
+}
+.sb-admin-info{
+  display:flex;align-items:center;gap:10px;
+  padding:10px;border-radius:var(--r);
+  background:var(--surface);
+}
+.sb-avatar{
+  width:32px;height:32px;border-radius:50%;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  display:flex;align-items:center;justify-content:center;
+  font-size:0.85rem;color:#000;font-weight:800;flex-shrink:0;
+}
+.sb-admin-name{font-size:0.82rem;font-weight:600}
+.sb-admin-role{font-size:0.68rem;color:var(--muted);font-family:var(--mono)}
+.sb-logout{
+  margin-left:auto;width:28px;height:28px;border-radius:7px;
+  background:rgba(255,60,110,0.1);border:1px solid rgba(255,60,110,0.2);
+  color:var(--accent);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:0.78rem;transition:all 0.2s;
+}
+.sb-logout:hover{background:var(--accent);color:#fff}
+
+/* ── Main Content ── */
+.main{
+  margin-left:var(--sidebar-w);flex:1;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+
+/* Topbar */
+.topbar{
+  height:60px;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;padding:0 28px;gap:16px;
+  background:rgba(5,5,16,0.85);backdrop-filter:blur(12px);
+  position:sticky;top:0;z-index:50;
+}
+.topbar-title{font-size:1.1rem;font-weight:700;letter-spacing:-0.02em}
+.topbar-sub{font-size:0.75rem;color:var(--muted);font-family:var(--mono);margin-left:6px}
+.topbar-actions{margin-left:auto;display:flex;align-items:center;gap:10px}
+.tb-btn{
+  height:36px;padding:0 14px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);font-size:0.8rem;font-family:inherit;
+  display:flex;align-items:center;gap:6px;cursor:pointer;
+  transition:all 0.2s;
+}
+.tb-btn:hover{border-color:var(--prime);color:var(--prime)}
+.tb-btn.primary{background:linear-gradient(135deg,var(--prime),var(--prime2));color:#000;font-weight:700;border:none}
+.tb-btn.primary:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(0,229,255,0.3)}
+
+/* Content Area */
+.content{padding:28px;flex:1}
+
+/* ── KPI Cards ── */
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-bottom:28px}
+.kpi{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);padding:20px;
+  display:flex;flex-direction:column;gap:4px;
+  position:relative;overflow:hidden;
+  transition:all 0.3s var(--ease);
+  cursor:default;
+}
+.kpi::before{
+  content:'';position:absolute;top:-40%;right:-20%;
+  width:100px;height:100px;border-radius:50%;
+  background:var(--kpi-clr, rgba(0,229,255,0.08));
+  pointer-events:none;
+}
+.kpi:hover{border-color:var(--kpi-clr, var(--prime));transform:translateY(-3px)}
+.kpi-icon{font-size:1.3rem;margin-bottom:6px}
+.kpi-num{font-size:1.9rem;font-weight:900;font-family:var(--mono);color:var(--kpi-clr,var(--prime))}
+.kpi-label{font-size:0.73rem;color:var(--muted);letter-spacing:0.05em;text-transform:uppercase}
+.kpi-trend{font-size:0.73rem;margin-top:4px;font-family:var(--mono)}
+.kpi-trend.up{color:var(--green)}
+.kpi-trend.down{color:var(--accent)}
+
+/* ── Charts Row ── */
+.charts-row{display:grid;grid-template-columns:2fr 1fr;gap:20px;margin-bottom:28px}
+.chart-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:24px}
+.chart-title{font-size:0.88rem;font-weight:700;margin-bottom:4px}
+.chart-sub{font-size:0.72rem;color:var(--muted);margin-bottom:16px;font-family:var(--mono)}
+canvas{width:100%!important}
+
+/* ── Data Tables ── */
+.data-section{margin-bottom:28px}
+.section-bar{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-bottom:16px;
+}
+.section-bar h2{font-size:1rem;font-weight:700}
+.data-table-wrap{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r2);overflow:hidden;
+}
+table{width:100%;border-collapse:collapse}
+thead tr{background:var(--surface2);border-bottom:1px solid var(--border)}
+th{padding:12px 16px;text-align:left;font-size:0.72rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.08em;text-transform:uppercase;white-space:nowrap}
+tbody tr{border-bottom:1px solid var(--border);transition:background 0.15s}
+tbody tr:last-child{border:none}
+tbody tr:hover{background:var(--surface2)}
+td{padding:12px 16px;font-size:0.83rem}
+
+.status-badge{
+  padding:3px 10px;border-radius:10px;font-size:0.7rem;font-weight:700;
+  font-family:var(--mono);letter-spacing:0.04em;text-transform:uppercase;
+}
+.s-pending{background:rgba(255,200,50,0.15);color:var(--gold);border:1px solid rgba(255,200,50,0.3)}
+.s-confirmed{background:rgba(0,229,255,0.1);color:var(--prime);border:1px solid rgba(0,229,255,0.25)}
+.s-delivered{background:rgba(0,255,136,0.1);color:var(--green);border:1px solid rgba(0,255,136,0.25)}
+.s-cancelled{background:rgba(255,60,110,0.1);color:var(--accent);border:1px solid rgba(255,60,110,0.25)}
+
+.action-btns{display:flex;gap:6px}
+.act-btn{
+  width:28px;height:28px;border-radius:7px;border:1px solid var(--border);
+  background:var(--surface);color:var(--muted);
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;font-size:0.75rem;transition:all 0.2s;
+}
+.act-btn:hover.view{border-color:var(--prime);color:var(--prime)}
+.act-btn:hover.edit{border-color:var(--gold);color:var(--gold)}
+.act-btn:hover.del{border-color:var(--accent);color:var(--accent)}
+
+/* ── Stock Alert ── */
+.stock-alert{
+  background:rgba(255,60,110,0.06);border:1px solid rgba(255,60,110,0.2);
+  border-radius:var(--r2);padding:16px 20px;
+  display:flex;align-items:center;gap:12px;margin-bottom:16px;
+}
+.stock-alert i{color:var(--accent);font-size:1.1rem}
+.stock-alert-text{font-size:0.85rem}
+.stock-alert strong{color:var(--accent)}
+
+/* ── Panels ── */
+.panels{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-bottom:28px}
+
+/* ── Modal CRUD ── */
+.crud-modal{
+  position:fixed;inset:0;z-index:8000;
+  background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);
+  display:flex;align-items:center;justify-content:center;padding:20px;
+  opacity:0;visibility:hidden;transition:all 0.3s;
+}
+.crud-modal.open{opacity:1;visibility:visible}
+.crud-box{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:20px;width:100%;max-width:600px;
+  max-height:90vh;overflow-y:auto;
+  padding:32px;position:relative;
+  transform:scale(0.9);transition:transform 0.35s var(--ease);
+}
+.crud-modal.open .crud-box{transform:scale(1)}
+.crud-title{font-size:1.3rem;font-weight:800;margin-bottom:20px}
+.crud-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f-field{display:flex;flex-direction:column;gap:5px}
+.f-field.full{grid-column:1/-1}
+.f-label{font-size:0.72rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.f-input{
+  height:40px;border-radius:9px;border:1px solid var(--border);
+  background:var(--surface);color:var(--text);padding:0 12px;
+  font-size:0.85rem;font-family:inherit;outline:none;transition:border-color 0.2s;
+}
+.f-input:focus{border-color:var(--prime)}
+.f-select{height:40px;border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:0 12px;font-size:0.85rem;font-family:inherit;outline:none;cursor:pointer}
+.f-textarea{border-radius:9px;border:1px solid var(--border);background:var(--surface);color:var(--text);padding:10px 12px;font-size:0.85rem;font-family:inherit;outline:none;resize:vertical;min-height:80px;width:100%;transition:border-color 0.2s}
+.f-textarea:focus{border-color:var(--prime)}
+.crud-actions{display:flex;gap:10px;margin-top:20px;justify-content:flex-end}
+.btn-cancel{height:40px;padding:0 20px;border-radius:20px;background:var(--surface);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.2s}
+.btn-cancel:hover{border-color:var(--accent);color:var(--accent)}
+.btn-save{height:40px;padding:0 24px;border-radius:20px;background:linear-gradient(135deg,var(--prime),var(--prime2));color:#000;font-weight:700;cursor:pointer;transition:all 0.2s}
+.btn-save:hover{transform:translateY(-1px);box-shadow:0 0 20px rgba(0,229,255,0.3)}
+.modal-close-x{position:absolute;top:14px;right:14px;width:30px;height:30px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all 0.2s;font-size:0.8rem}
+.modal-close-x:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+
+/* ── Report/Export ── */
+.export-row{display:flex;gap:10px;flex-wrap:wrap}
+.export-btn{
+  height:36px;padding:0 16px;border-radius:8px;
+  display:flex;align-items:center;gap:7px;
+  font-size:0.8rem;font-weight:600;cursor:pointer;
+  transition:all 0.25s;
+}
+.exp-pdf{background:rgba(255,60,110,0.1);border:1px solid rgba(255,60,110,0.3);color:var(--accent)}
+.exp-pdf:hover{background:var(--accent);color:#fff}
+.exp-excel{background:rgba(0,255,136,0.1);border:1px solid rgba(0,255,136,0.3);color:var(--green)}
+.exp-excel:hover{background:var(--green);color:#000}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px}
+.toast{padding:10px 16px;border-radius:10px;min-width:220px;background:var(--bg2);border:1px solid var(--border2);display:flex;align-items:center;gap:8px;font-size:0.82rem;animation:tin 0.4s cubic-bezier(0.34,1.56,0.64,1)}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--accent)}
+.toast.info{border-color:var(--prime)}
+@keyframes tin{from{opacity:0;transform:translateX(20px)}to{opacity:1;transform:none}}
+
+/* Pagination */
+.pagination{display:flex;gap:6px;align-items:center;justify-content:center;margin-top:14px}
+.page-btn{width:32px;height:32px;border-radius:8px;background:var(--surface);border:1px solid var(--border);color:var(--muted);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:0.82rem;transition:all 0.2s}
+.page-btn:hover,.page-btn.active{border-color:var(--prime);color:var(--prime)}
+
+@media(max-width:900px){.sidebar{transform:translateX(-100%)}.main{margin-left:0}.charts-row{grid-template-columns:1fr}.panels{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+
+<div class="toast-wrap" id="tc"></div>
+
+<!-- ══════════════════ LOGIN SCREEN ══════════════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-logo">⚡</div>
+    <h1 class="login-title">OMNI Admin</h1>
+    <div class="login-sub">ACCÈS RESTREINT • MAROC PC</div>
+    <div class="login-field">
+      <label class="login-label">Email administrateur</label>
+      <input type="email" class="login-input" id="adm-email" placeholder="admin@marocpc.ma" autocomplete="off">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Mot de passe</label>
+      <input type="password" class="login-input" id="adm-pass" placeholder="••••••••••••">
+    </div>
+    <div class="login-field">
+      <label class="login-label">Code TOTP (Authentification à 2 facteurs)</label>
+      <input type="text" class="login-input" id="adm-totp" placeholder="000000" maxlength="6" style="letter-spacing:0.3em;font-family:var(--mono);font-size:1.1rem">
+      <div class="totp-hint">Code à 6 chiffres de votre application d'authentification</div>
+    </div>
+    <button class="login-btn" onclick="adminLogin()">
+      <i class="fas fa-shield-alt"></i> Accéder au backoffice
+    </button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ══════════════════ SIDEBAR ══════════════════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-logo">
+      <div class="sb-logo-icon">M</div>
+      <span class="sb-logo-text">OMNI Admin</span>
+    </div>
+    <div class="sb-version">MAROC PC • v1.0.0</div>
+  </div>
+
+  <div class="sb-section">Tableau de bord</div>
+  <div class="sb-item active" onclick="showPanel('dashboard',this)"><i class="fas fa-chart-pie"></i> Dashboard</div>
+
+  <div class="sb-section">Services</div>
+  <div class="sb-item" onclick="showPanel('products',this)"><i class="fas fa-box"></i> Products</div>
+  <div class="sb-item" onclick="showPanel('gamejobox',this)"><i class="fas fa-gamepad"></i> Games</div>
+  <div class="sb-item" onclick="showPanel('fix',this)"><i class="fas fa-wrench"></i> Fix</div>
+
+  <div class="sb-section">Commerce</div>
+  <div class="sb-item" onclick="showPanel('orders',this)"><i class="fas fa-shopping-cart"></i> Commandes <span class="sb-badge">7</span></div>
+  <div class="sb-item" onclick="showPanel('promos',this)"><i class="fas fa-tag"></i> Promotions</div>
+  <div class="sb-item" onclick="showPanel('fidelite',this)"><i class="fas fa-star"></i> Fidélité</div>
+
+  <div class="sb-section">Utilisateurs</div>
+  <div class="sb-item" onclick="showPanel('users',this)"><i class="fas fa-users"></i> Clients</div>
+  <div class="sb-item" onclick="showPanel('premium',this)"><i class="fas fa-crown"></i> Premium</div>
+
+  <div class="sb-section">Rapports</div>
+  <div class="sb-item" onclick="showPanel('reports',this)"><i class="fas fa-file-export"></i> Rapports</div>
+  <div class="sb-item" onclick="showPanel('settings',this)"><i class="fas fa-cog"></i> Paramètres</div>
+
+  <div class="sb-footer">
+    <div class="sb-admin-info">
+      <div class="sb-avatar">A</div>
+      <div>
+        <div class="sb-admin-name">Admin Principal</div>
+        <div class="sb-admin-role">SUPER ADMIN</div>
+      </div>
+      <button class="sb-logout" onclick="adminLogout()" title="Déconnexion"><i class="fas fa-sign-out-alt"></i></button>
+    </div>
+  </div>
+</aside>
+
+<!-- ══════════════════ MAIN ══════════════════ -->
+<div class="main" id="main-area">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <span class="topbar-title" id="topbar-title">Dashboard</span>
+    <span class="topbar-sub" id="topbar-sub">Vue d'ensemble</span>
+    <div class="topbar-actions">
+      <button class="tb-btn" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</button>
+      <button class="tb-btn" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Excel</button>
+      <button class="tb-btn primary" id="topbar-action-btn" onclick="openCrudModal()">
+        <i class="fas fa-plus"></i> Ajouter
+      </button>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="content" id="panel-content">
+    <!-- Filled by JS -->
+  </div>
+</div>
+
+<!-- CRUD Modal -->
+<div class="crud-modal" id="crud-modal">
+  <div class="crud-box">
+    <button class="modal-close-x" onclick="closeCrudModal()"><i class="fas fa-times"></i></button>
+    <div id="crud-modal-body"></div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════ AUTH ═══════════════ */
+let isAdmin=false;
+const ADMIN_EMAIL='admin@marocpc.ma';
+const ADMIN_PASS='Admin@MarocPC2025'; // Demo only - backend validates
+let attempts=0;
+
+function adminLogin(){
+  const email=document.getElementById('adm-email').value.trim();
+  const pass=document.getElementById('adm-pass').value;
+  const totp=document.getElementById('adm-totp').value.trim();
+  const errEl=document.getElementById('login-err');
+
+  if(!email||!pass||!totp){
+    errEl.textContent='ACCÈS NON AUTORISÉ – Tous les champs requis';
+    errEl.className='login-err access-denied';
+    return;
+  }
+
+  // Simulate auth (real = PHP backend)
+  fetch('../api/admin_auth.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({email,password:pass,totp})
+  }).then(r=>r.json()).then(d=>{
+    if(d.success){ grantAccess(); }
+    else{
+      attempts++;
+      errEl.textContent='ACCÈS NON AUTORISÉ';
+      errEl.className='login-err access-denied';
+      document.getElementById('adm-pass').value='';
+      document.getElementById('adm-totp').value='';
+      if(attempts>=5) errEl.textContent='ACCÈS NON AUTORISÉ – Compte verrouillé 15 min';
+    }
+  }).catch(()=>{
+    // Demo mode - accept demo credentials
+    if(email===ADMIN_EMAIL && pass===ADMIN_PASS && totp==='000000'){
+      grantAccess();
+    } else {
+      attempts++;
+      errEl.textContent='ACCÈS NON AUTORISÉ';
+      errEl.className='login-err access-denied';
+      document.getElementById('adm-pass').value='';
+    }
+  });
+}
+
+function grantAccess(){
+  isAdmin=true;
+  document.getElementById('login-screen').style.display='none';
+  showPanel('dashboard', document.querySelector('.sb-item'));
+  toast('✅ Connexion admin réussie','ok');
+}
+function adminLogout(){
+  isAdmin=false;
+  document.getElementById('login-screen').style.display='flex';
+  document.getElementById('adm-pass').value='';
+  document.getElementById('adm-totp').value='';
+}
+document.getElementById('adm-totp').addEventListener('keydown',e=>{ if(e.key==='Enter') adminLogin(); });
+
+/* ═══════════════ PANELS ═══════════════ */
+function showPanel(name, el){
+  if(!isAdmin) return;
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(el) el.classList.add('active');
+
+  const titles={
+    dashboard:['Dashboard','Vue d\'ensemble analytique'],
+    products:['Products','Gestion des produits & stock'],
+    gamejobox:['Games','Jeux & salles gaming'],
+    fix:['Fix','Réparation & SAV'],
+    orders:['Commandes','Suivi & gestion des commandes'],
+    promos:['Promotions','Codes promo & remises'],
+    fidelite:['Fidélité','Points & récompenses'],
+    users:['Clients','Gestion des utilisateurs'],
+    premium:['Premium','Abonnements premium'],
+    reports:['Rapports','Export PDF & Excel'],
+    settings:['Paramètres','Configuration du site'],
+  };
+  const [t,s]=titles[name]||['Admin',''];
+  document.getElementById('topbar-title').textContent=t;
+  document.getElementById('topbar-sub').textContent=s;
+
+  const panel=document.getElementById('panel-content');
+  panel.style.opacity='0';
+  setTimeout(()=>{
+    panel.innerHTML=renderPanel(name);
+    panel.style.opacity='1';
+    panel.style.transition='opacity 0.3s';
+    initCharts();
+  },120);
+}
+
+/* ═══════════════ PANEL RENDERERS ═══════════════ */
+function renderPanel(name){
+  if(name==='dashboard') return renderDashboard();
+  if(name==='products')  return renderProducts();
+  if(name==='orders')    return renderOrders();
+  if(name==='users')     return renderUsers();
+  if(name==='promos')    return renderPromos();
+  if(name==='reports')   return renderReports();
+  return `<div style="text-align:center;padding:60px;color:var(--muted)"><i class="fas fa-tools" style="font-size:3rem;margin-bottom:16px;display:block"></i>Section en développement – ${name}</div>`;
+}
+
+function renderDashboard(){
+  return `
+<div class="kpi-grid">
+  <div class="kpi" style="--kpi-clr:var(--prime)"><div class="kpi-icon">💰</div><div class="kpi-num" id="kpi-ca">142 800</div><div class="kpi-label">CA ce mois (DH)</div><div class="kpi-trend up">↑ +23% vs mois dernier</div></div>
+  <div class="kpi" style="--kpi-clr:var(--green)"><div class="kpi-icon">🛒</div><div class="kpi-num" id="kpi-cmd">127</div><div class="kpi-label">Commandes</div><div class="kpi-trend up">↑ +12 cette semaine</div></div>
+  <div class="kpi" style="--kpi-clr:var(--gold)"><div class="kpi-icon">👥</div><div class="kpi-num" id="kpi-users">1 043</div><div class="kpi-label">Clients inscrits</div><div class="kpi-trend up">↑ +34 ce mois</div></div>
+  <div class="kpi" style="--kpi-clr:var(--purple)"><div class="kpi-icon">⭐</div><div class="kpi-num" id="kpi-premium">87</div><div class="kpi-label">Membres Premium</div><div class="kpi-trend up">↑ +8 ce mois</div></div>
+  <div class="kpi" style="--kpi-clr:var(--orange)"><div class="kpi-icon">📦</div><div class="kpi-num" id="kpi-stock">38</div><div class="kpi-label">Produits en stock</div><div class="kpi-trend down">↓ 4 en alerte</div></div>
+  <div class="kpi" style="--kpi-clr:var(--accent)"><div class="kpi-icon">⏳</div><div class="kpi-num" id="kpi-pending">7</div><div class="kpi-label">Commandes en attente</div><div class="kpi-trend">À traiter</div></div>
+</div>
+
+<div class="stock-alert">
+  <i class="fas fa-exclamation-triangle"></i>
+  <span class="stock-alert-text"><strong>Alerte stock :</strong> 4 produits sous le seuil critique → RTX 4060 (8), MacBook Air M2 (8), HP Omen 16 (5), Silent Veil (6)</span>
+</div>
+
+<div class="charts-row">
+  <div class="chart-card">
+    <div class="chart-title">Chiffre d'affaires mensuel</div>
+    <div class="chart-sub">6 derniers mois • En DH</div>
+    <canvas id="chart-revenue" height="220"></canvas>
+  </div>
+  <div class="chart-card">
+    <div class="chart-title">Répartition par service</div>
+    <div class="chart-sub">Ce mois</div>
+    <canvas id="chart-services" height="220"></canvas>
+  </div>
+</div>
+
+<div class="panels">
+  <div class="data-section">
+    <div class="section-bar">
+      <h2>Dernières commandes</h2>
+      <button class="tb-btn" onclick="showPanel('orders',null)">Voir tout</button>
+    </div>
+    <div class="data-table-wrap">${latestOrdersTable()}</div>
+  </div>
+  <div class="data-section">
+    <div class="section-bar">
+      <h2>Derniers clients inscrits</h2>
+      <button class="tb-btn" onclick="showPanel('users',null)">Voir tout</button>
+    </div>
+    <div class="data-table-wrap">${latestUsersTable()}</div>
+  </div>
+</div>`;
+}
+
+function latestOrdersTable(){
+  const orders=[
+    {id:'CMD-1043',client:'Mohammed A.',total:'5 900',statut:'confirmee',service:'Products'},
+    {id:'CMD-1042',client:'Fatima Z.',total:'1 100',statut:'en_attente',service:'Fix'},
+    {id:'CMD-1041',client:'Karim B.',total:'12 800',statut:'livree',service:'Products'},
+    {id:'CMD-1040',client:'Nadia M.',total:'300',statut:'confirmee',service:'Fix'},
+    {id:'CMD-1039',client:'Omar H.',total:'8 800',statut:'en_attente',service:'Games'},
+  ];
+  return `<table><thead><tr><th>ID</th><th>Client</th><th>Service</th><th>Total</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+  ${orders.map(o=>`<tr>
+    <td style="font-family:var(--mono);font-size:0.75rem;color:var(--prime)">${o.id}</td>
+    <td>${o.client}</td>
+    <td><span style="font-size:0.75rem;color:var(--muted)">${o.service}</span></td>
+    <td style="font-family:var(--mono);font-weight:700">${o.total} DH</td>
+    <td>${statusBadge(o.statut)}</td>
+    <td><div class="action-btns">
+      <button class="act-btn view" title="Voir"><i class="fas fa-eye"></i></button>
+      <button class="act-btn edit" title="Modifier"><i class="fas fa-pen"></i></button>
+    </div></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function latestUsersTable(){
+  const users=[
+    {nom:'Mohammed Alami',email:'m.alami@gmail.com',date:'01/05/2025',premium:true},
+    {nom:'Fatima Zahra',email:'f.zahra@outlook.com',date:'30/04/2025',premium:false},
+    {nom:'Karim Benyounes',email:'k.b@gmail.com',date:'29/04/2025',premium:true},
+    {nom:'Nadia Mansouri',email:'nadia.m@yahoo.fr',date:'28/04/2025',premium:false},
+    {nom:'Omar Houssain',email:'o.h@gmail.com',date:'27/04/2025',premium:false},
+  ];
+  return `<table><thead><tr><th>Nom</th><th>Email</th><th>Date</th><th>Statut</th><th>Actions</th></tr></thead><tbody>
+  ${users.map(u=>`<tr>
+    <td style="font-weight:600">${u.nom}</td>
+    <td style="font-size:0.8rem;color:var(--muted)">${u.email}</td>
+    <td style="font-family:var(--mono);font-size:0.75rem">${u.date}</td>
+    <td>${u.premium?'<span class="status-badge s-confirmed">⭐ Premium</span>':'<span class="status-badge" style="background:rgba(255,255,255,0.05);border:1px solid var(--border);color:var(--muted)">Gratuit</span>'}</td>
+    <td><div class="action-btns">
+      <button class="act-btn view"><i class="fas fa-eye"></i></button>
+      <button class="act-btn del" onclick="deleteUser(this)" title="Supprimer"><i class="fas fa-trash"></i></button>
+    </div></td>
+  </tr>`).join('')}
+  </tbody></table>`;
+}
+
+function renderProducts(){
+  const rows=[
+    {id:1,name:'HP ProDesk 400 G7',cat:'PC Fixe',prix_achat:3200,prix_vente:4200,stock:15,seuil:5},
+    {id:2,name:'Dell OptiPlex 3080',cat:'PC Fixe',prix_achat:3500,prix_vente:4800,stock:10,seuil:5},
+    {id:3,name:'MacBook Air M2',cat:'PC Portable',prix_achat:9500,prix_vente:12800,stock:8,seuil:5},
+    {id:4,name:'ASUS ROG Strix G15',cat:'PC Gaming',prix_achat:11000,prix_vente:14500,stock:6,seuil:5},
+    {id:5,name:'RTX 4060 ASUS TUF',cat:'Composants',prix_achat:4500,prix_vente:5800,stock:8,seuil:5},
+    {id:6,name:'HP Omen 16',cat:'PC Gaming',prix_achat:10500,prix_vente:13900,stock:5,seuil:5},
+    {id:7,name:'SSD Samsung 970 EVO 1TB',cat:'Composants',prix_achat:800,prix_vente:1100,stock:40,seuil:10},
+    {id:8,name:'Logitech G502 HERO',cat:'Périphériques',prix_achat:600,prix_vente:850,stock:45,seuil:10},
+  ];
+  return `
+<div class="section-bar">
+  <h2>Gestion Productox (40 produits)</h2>
+  <button class="tb-btn primary" onclick="openProductModal()"><i class="fas fa-plus"></i> Nouveau produit</button>
+</div>
+<div class="data-table-wrap">
+  <table><thead><tr>
+    <th>ID</th><th>Produit</th><th>Catégorie</th>
+    <th>Prix achat</th><th>Prix vente</th><th>Marge</th>
+    <th>Stock</th><th>Statut</th><th>Actions</th>
+  </tr></thead><tbody>
+  ${rows.map(r=>{
+    const marge=((r.prix_vente-r.prix_achat)/r.prix_achat*100).toFixed(0);
+    const low=r.stock<=r.seuil;
+    return `<tr>
+      <td style="font-family:var(--mono);font-size:0.72rem;color:var(--dim)">#${r.id}</td>
+      <td style="font-weight:600">${r.name}</td>
+      <td><span style="font-size:0.75rem;color:var(--muted)">${r.cat}</span></td>
+      <td style="font-family:var(--mono)">${r.prix_achat.toLocaleString('fr-FR')} DH</td>
+      <td style="font-family:var(--mono);color:var(--prime);font-weight:700">${r.prix_vente.toLocaleString('fr-FR')} DH</td>
+      <td style="font-family:var(--mono);color:var(--green)">${marge}%</td>
+      <td>
+        <span style="font-family:var(--mono);font-weight:700;color:${low?'var(--accent)':'var(--green)'}">${r.stock}</span>
+        ${low?'<i class="fas fa-exclamation-triangle" style="color:var(--accent);margin-left:4px;font-size:0.75rem" title="Stock bas"></i>':''}
+      </td>
+      <td>${low?'<span class="status-badge s-cancelled">⚠ Alerte</span>':'<span class="status-badge s-delivered">OK</span>'}</td>
+      <td><div class="action-btns">
+        <button class="act-btn view" title="Voir"><i class="fas fa-eye"></i></button>
+        <button class="act-btn edit" onclick="openProductModal(${r.id},'${r.name}',${r.prix_achat},${r.prix_vente},${r.stock})" title="Modifier"><i class="fas fa-pen"></i></button>
+        <button class="act-btn del" onclick="confirmDelete('produit','${r.name}')" title="Supprimer"><i class="fas fa-trash"></i></button>
+      </div></td>
+    </tr>`;
+  }).join('')}
+  </tbody></table>
+</div>
+<div style="margin-top:16px;padding:14px;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);font-size:0.83rem">
+  📋 <strong>Liste commande suggérée :</strong> RTX 4060 (commander 12+), MacBook Air M2 (commander 10+), HP Omen 16 (commander 8+), ASUS ROG G15 (commander 6+)
+</div>`;
+}
+
+function renderOrders(){
+  const orders=[
+    {id:'CMD-1043',client:'Mohammed Alami',items:'HP Pavilion 15 ×1',total:'5 900',statut:'confirmee',date:'02/05/2025',service:'Products'},
+    {id:'CMD-1042',client:'Fatima Zahra',items:'Réparation Laptop',total:'800',statut:'en_attente',date:'01/05/2025',service:'Fix'},
+    {id:'CMD-1041',client:'Karim Benyounes',items:'MacBook Air M2',total:'12 800',statut:'livree',date:'30/04/2025',service:'Products'},
+    {id:'CMD-1040',client:'Nadia Mansouri',items:'Diagnostic PC',total:'300',statut:'confirmee',date:'29/04/2025',service:'Fix'},
+    {id:'CMD-1039',client:'Omar Houssain',items:'MSI Katana GF66 ×1',total:'8 800',statut:'en_attente',date:'28/04/2025',service:'Products'},
+    {id:'CMD-1038',client:'Sara Alami',items:'Salle Gaming 5 PC',total:'180 000',statut:'en_preparation',date:'27/04/2025',service:'Games'},
+    {id:'CMD-1037',client:'Youssef R.',items:'Salle Gaming 10 PC',total:'850 000',statut:'en_cours',date:'26/04/2025',service:'Games'},
+  ];
+  return `
+<div class="section-bar"><h2>Commandes (127 ce mois)</h2></div>
+<div class="data-table-wrap"><table><thead><tr>
+  <th>Commande</th><th>Client</th><th>Articles</th><th>Service</th><th>Total</th><th>Statut</th><th>Date</th><th>Actions</th>
+</tr></thead><tbody>
+${orders.map(o=>`<tr>
+  <td style="font-family:var(--mono);color:var(--prime);font-size:0.78rem">${o.id}</td>
+  <td style="font-weight:600">${o.client}</td>
+  <td style="font-size:0.8rem;color:var(--muted);max-width:160px">${o.items}</td>
+  <td><span style="font-size:0.72rem;color:var(--muted)">${o.service}</span></td>
+  <td style="font-family:var(--mono);font-weight:700">${o.total} DH</td>
+  <td>${statusBadge(o.statut)}</td>
+  <td style="font-family:var(--mono);font-size:0.75rem;color:var(--muted)">${o.date}</td>
+  <td><div class="action-btns">
+    <button class="act-btn view"><i class="fas fa-eye"></i></button>
+    <button class="act-btn edit"><i class="fas fa-pen"></i></button>
+    <button class="act-btn" onclick="generateInvoice('${o.id}')" title="Facture PDF" style="color:var(--accent)"><i class="fas fa-file-pdf"></i></button>
+  </div></td>
+</tr>`).join('')}
+</tbody></table></div>`;
+}
+
+function renderUsers(){
+  const users=[
+    {id:1,name:'Mohammed Alami',email:'m.alami@gmail.com',phone:'+212 636...',premium:true,points:450,date:'01/01/2025'},
+    {id:2,name:'Fatima Zahra',email:'f.zahra@outlook.com',phone:'+212 612...',premium:false,points:120,date:'15/02/2025'},
+    {id:3,name:'Karim Benyounes',email:'k.b@gmail.com',phone:'+212 661...',premium:true,points:1200,date:'10/03/2025'},
+    {id:4,name:'Nadia Mansouri',email:'nadia.m@yahoo.fr',phone:'+212 677...',premium:false,points:80,date:'20/03/2025'},
+    {id:5,name:'Omar Houssain',email:'o.h@gmail.com',phone:'+212 654...',premium:false,points:320,date:'05/04/2025'},
+  ];
+  return `
+<div class="section-bar"><h2>Clients inscrits (1 043)</h2></div>
+<div class="data-table-wrap"><table><thead><tr>
+  <th>#</th><th>Nom</th><th>Email</th><th>Téléphone</th><th>Statut</th><th>Points</th><th>Inscrit le</th><th>Actions</th>
+</tr></thead><tbody>
+${users.map(u=>`<tr>
+  <td style="font-family:var(--mono);color:var(--dim)">${u.id}</td>
+  <td style="font-weight:600">${u.name}</td>
+  <td style="font-size:0.8rem">${u.email}</td>
+  <td style="font-family:var(--mono);font-size:0.78rem">${u.phone}</td>
+  <td>${u.premium?'<span class="status-badge s-confirmed">⭐ Premium</span>':'<span class="status-badge" style="background:rgba(255,255,255,0.04);border:1px solid var(--border);color:var(--muted)">Gratuit</span>'}</td>
+  <td style="font-family:var(--mono);color:var(--gold)">${u.points} pts</td>
+  <td style="font-family:var(--mono);font-size:0.75rem;color:var(--muted)">${u.date}</td>
+  <td><div class="action-btns">
+    <button class="act-btn view"><i class="fas fa-eye"></i></button>
+    <button class="act-btn edit"><i class="fas fa-pen"></i></button>
+    <button class="act-btn del" onclick="confirmDelete('client','${u.name}')"><i class="fas fa-trash"></i></button>
+  </div></td>
+</tr>`).join('')}
+</tbody></table></div>`;
+}
+
+function renderPromos(){
+  return `
+<div class="section-bar">
+  <h2>Promotions actives</h2>
+  <button class="tb-btn primary" onclick="openPromoModal()"><i class="fas fa-plus"></i> Nouvelle promo</button>
+</div>
+<div class="data-table-wrap"><table><thead><tr>
+  <th>Code</th><th>Nom</th><th>Type</th><th>Valeur</th><th>Usages</th><th>Fin</th><th>Statut</th><th>Actions</th>
+</tr></thead><tbody>
+  <tr><td style="font-family:var(--mono);color:var(--prime)">WELCOME10</td><td>Bienvenue</td><td>Pourcentage</td><td style="font-family:var(--mono);color:var(--green)">10%</td><td>47/∞</td><td>2099-12-31</td><td><span class="status-badge s-delivered">Active</span></td><td><div class="action-btns"><button class="act-btn edit"><i class="fas fa-pen"></i></button><button class="act-btn del"><i class="fas fa-trash"></i></button></div></td></tr>
+  <tr><td style="font-family:var(--mono);color:var(--prime)">GAMING20</td><td>Gaming -20%</td><td>Pourcentage</td><td style="font-family:var(--mono);color:var(--green)">20%</td><td>12/∞</td><td>2025-12-31</td><td><span class="status-badge s-delivered">Active</span></td><td><div class="action-btns"><button class="act-btn edit"><i class="fas fa-pen"></i></button><button class="act-btn del"><i class="fas fa-trash"></i></button></div></td></tr>
+  <tr><td style="font-family:var(--mono);color:var(--prime)">LIVRAISON0</td><td>Livraison gratuite</td><td>Livraison</td><td style="font-family:var(--mono);color:var(--green)">0 DH</td><td>89/∞</td><td>2025-06-30</td><td><span class="status-badge s-delivered">Active</span></td><td><div class="action-btns"><button class="act-btn edit"><i class="fas fa-pen"></i></button><button class="act-btn del"><i class="fas fa-trash"></i></button></div></td></tr>
+</tbody></table></div>`;
+}
+
+function renderReports(){
+  return `
+<div style="margin-bottom:24px">
+  <h2 style="margin-bottom:16px">Génération de Rapports</h2>
+  <div class="export-row">
+    <button class="export-btn exp-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Rapport ventes PDF</button>
+    <button class="export-btn exp-excel" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Stock Excel</button>
+    <button class="export-btn exp-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Rapport clients PDF</button>
+    <button class="export-btn exp-excel" onclick="exportExcel()"><i class="fas fa-file-excel"></i> Commandes Excel</button>
+    <button class="export-btn exp-pdf" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Bilan mensuel PDF</button>
+  </div>
+</div>
+<div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--r2);padding:24px;text-align:center;color:var(--muted)">
+  <i class="fas fa-chart-line" style="font-size:3rem;margin-bottom:12px;display:block;color:var(--prime)"></i>
+  <div style="font-size:1rem;font-weight:600;margin-bottom:6px">Rapports disponibles</div>
+  <div style="font-size:0.83rem">Sélectionnez un type de rapport ci-dessus. Les fichiers PDF et Excel seront générés automatiquement.</div>
+</div>`;
+}
+
+/* ═══════════════ STATUS BADGE ═══════════════ */
+function statusBadge(s){
+  const map={
+    en_attente:'s-pending',confirmee:'s-confirmed',
+    livree:'s-delivered',annulee:'s-cancelled',
+    en_preparation:'s-pending',en_cours:'s-confirmed'
+  };
+  const labels={
+    en_attente:'En attente',confirmee:'Confirmée',
+    livree:'Livrée',annulee:'Annulée',
+    en_preparation:'En préparation',en_cours:'En cours'
+  };
+  return `<span class="status-badge ${map[s]||''}">${labels[s]||s}</span>`;
+}
+
+/* ═══════════════ CHARTS ═══════════════ */
+function initCharts(){
+  const r=document.getElementById('chart-revenue');
+  const s=document.getElementById('chart-services');
+  if(r){
+    const ctx=r.getContext('2d');
+    ctx.clearRect(0,0,r.width,r.height);
+    const data=[68000,82000,95000,110000,128000,142800];
+    const labels=['Déc','Jan','Fév','Mar','Apr','Mai'];
+    const W=r.parentElement.offsetWidth-48;
+    r.width=W; r.height=220;
+    const pad={t:20,r:20,b:30,l:60};
+    const gW=W-pad.l-pad.r, gH=220-pad.t-pad.b;
+    const maxV=160000;
+    // Grid
+    ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=1;
+    for(let i=0;i<=4;i++){
+      const y=pad.t+gH-i*(gH/4);
+      ctx.beginPath(); ctx.moveTo(pad.l,y); ctx.lineTo(pad.l+gW,y); ctx.stroke();
+      ctx.fillStyle='rgba(255,255,255,0.3)'; ctx.font='11px JetBrains Mono';
+      ctx.fillText(`${(i*40000/1000).toFixed(0)}k`,2,y+4);
+    }
+    // Gradient fill
+    const grad=ctx.createLinearGradient(0,pad.t,0,pad.t+gH);
+    grad.addColorStop(0,'rgba(0,229,255,0.3)');
+    grad.addColorStop(1,'rgba(0,229,255,0)');
+    ctx.beginPath();
+    data.forEach((v,i)=>{
+      const x=pad.l+i*(gW/(data.length-1));
+      const y=pad.t+gH-((v/maxV)*gH);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    const lastX=pad.l+gW, firstX=pad.l;
+    ctx.lineTo(lastX,pad.t+gH); ctx.lineTo(firstX,pad.t+gH); ctx.closePath();
+    ctx.fillStyle=grad; ctx.fill();
+    // Line
+    ctx.beginPath(); ctx.strokeStyle='#00e5ff'; ctx.lineWidth=2.5;
+    data.forEach((v,i)=>{
+      const x=pad.l+i*(gW/(data.length-1));
+      const y=pad.t+gH-((v/maxV)*gH);
+      i===0?ctx.moveTo(x,y):ctx.lineTo(x,y);
+    });
+    ctx.stroke();
+    // Points
+    data.forEach((v,i)=>{
+      const x=pad.l+i*(gW/(data.length-1));
+      const y=pad.t+gH-((v/maxV)*gH);
+      ctx.beginPath(); ctx.arc(x,y,4,0,Math.PI*2);
+      ctx.fillStyle='#00e5ff'; ctx.fill();
+      ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='10px JetBrains Mono';
+      ctx.fillText(labels[i],x-10,pad.t+gH+16);
+    });
+  }
+
+  if(s){
+    const ctx=s.getContext('2d');
+    const W=s.parentElement.offsetWidth-48;
+    s.width=W; s.height=220;
+    const slices=[
+      {label:'Products',val:55,clr:'#00e5ff'},
+      {label:'Games',val:25,clr:'#ff3c6e'},
+      {label:'Fix',val:20,clr:'#00ff88'},
+    ];
+    const cx=W/2, cy=110, radius=85;
+    let start=0;
+    slices.forEach(sl=>{
+      const angle=(sl.val/100)*2*Math.PI;
+      ctx.beginPath();
+      ctx.moveTo(cx,cy); ctx.arc(cx,cy,radius,start,start+angle);
+      ctx.closePath(); ctx.fillStyle=sl.clr; ctx.fill();
+      // Label
+      const mid=start+angle/2;
+      const lx=cx+Math.cos(mid)*(radius*0.65);
+      const ly=cy+Math.sin(mid)*(radius*0.65);
+      ctx.fillStyle='#000'; ctx.font='bold 11px Exo 2';
+      ctx.textAlign='center'; ctx.textBaseline='middle';
+      ctx.fillText(sl.val+'%',lx,ly);
+      start+=angle;
+    });
+    // Legend
+    const legX=10, legY=W>300?180:160;
+    slices.forEach((sl,i)=>{
+      ctx.fillStyle=sl.clr;
+      ctx.fillRect(legX+(i>2?(W/2):0),legY+((i%3)*16),8,8);
+      ctx.fillStyle='rgba(255,255,255,0.6)'; ctx.font='9px Exo 2';
+      ctx.textAlign='left';
+      ctx.fillText(sl.label,legX+(i>2?(W/2):0)+12,legY+((i%3)*16)+7);
+    });
+  }
+}
+
+/* ═══════════════ CRUD MODALS ═══════════════ */
+function openProductModal(id='',name='',pa=0,pv=0,stock=0){
+  document.getElementById('crud-modal-body').innerHTML=`
+  <h2 class="crud-title">${id?'Modifier':'Nouveau'} Produit</h2>
+  <div class="crud-grid">
+    <div class="f-field full"><div class="f-label">Nom du produit</div><input class="f-input" value="${name}" placeholder="Nom complet du produit"></div>
+    <div class="f-field"><div class="f-label">Catégorie</div><select class="f-select"><option>PC Fixe</option><option>PC Portable</option><option>PC Gaming</option><option>Écrans</option><option>Périphériques</option><option>Composants</option><option>Logiciels</option><option>Licences</option></select></div>
+    <div class="f-field"><div class="f-label">Marque</div><input class="f-input" placeholder="HP, Dell, Asus…"></div>
+    <div class="f-field"><div class="f-label">Prix d'achat (DH)</div><input class="f-input" type="number" value="${pa}" placeholder="0.00"></div>
+    <div class="f-field"><div class="f-label">Prix de vente (DH)</div><input class="f-input" type="number" value="${pv}" placeholder="0.00"></div>
+    <div class="f-field"><div class="f-label">Stock actuel</div><input class="f-input" type="number" value="${stock}" placeholder="0"></div>
+    <div class="f-field"><div class="f-label">Seuil d'alerte</div><input class="f-input" type="number" value="5" placeholder="5"></div>
+    <div class="f-field"><div class="f-label">Garantie (mois)</div><input class="f-input" type="number" value="12"></div>
+    <div class="f-field full"><div class="f-label">Description</div><textarea class="f-textarea" placeholder="Description détaillée du produit…"></textarea></div>
+    <div class="f-field full"><div class="f-label">Spécifications techniques (JSON)</div><textarea class="f-textarea" placeholder='{"CPU":"Intel i5","RAM":"8GB","SSD":"256GB"}'></textarea></div>
+  </div>
+  <div class="crud-actions">
+    <button class="btn-cancel" onclick="closeCrudModal()">Annuler</button>
+    <button class="btn-save" onclick="saveProduct()">💾 Enregistrer</button>
+  </div>`;
+  document.getElementById('crud-modal').classList.add('open');
+}
+
+function openPromoModal(){
+  document.getElementById('crud-modal-body').innerHTML=`
+  <h2 class="crud-title">Nouvelle Promotion</h2>
+  <div class="crud-grid">
+    <div class="f-field"><div class="f-label">Code promo</div><input class="f-input" placeholder="EX: SUMMER25"></div>
+    <div class="f-field"><div class="f-label">Nom</div><input class="f-input" placeholder="Nom de la promotion"></div>
+    <div class="f-field"><div class="f-label">Type</div><select class="f-select"><option>pourcentage</option><option>montant_fixe</option><option>livraison_gratuite</option></select></div>
+    <div class="f-field"><div class="f-label">Valeur</div><input class="f-input" type="number" placeholder="10 = 10%"></div>
+    <div class="f-field"><div class="f-label">Date début</div><input class="f-input" type="date"></div>
+    <div class="f-field"><div class="f-label">Date fin</div><input class="f-input" type="date"></div>
+    <div class="f-field"><div class="f-label">Utilisations max</div><input class="f-input" type="number" placeholder="0 = illimité"></div>
+    <div class="f-field"><div class="f-label">Service(s)</div><select class="f-select"><option>Tous</option><option>Products</option><option>Games</option><option>Fix</option></select></div>
+  </div>
+  <div class="crud-actions"><button class="btn-cancel" onclick="closeCrudModal()">Annuler</button><button class="btn-save">💾 Créer</button></div>`;
+  document.getElementById('crud-modal').classList.add('open');
+}
+
+function openCrudModal(){ openProductModal(); }
+function closeCrudModal(){ document.getElementById('crud-modal').classList.remove('open'); }
+
+function saveProduct(){ closeCrudModal(); toast('✅ Produit enregistré','ok'); }
+
+function confirmDelete(type,name){
+  if(confirm(`Supprimer ${type}: "${name}" ?`)){
+    toast(`🗑 ${name} supprimé`,'err');
+  }
+}
+function deleteUser(btn){ confirmDelete('client', btn.closest('tr').cells[0].textContent); }
+function generateInvoice(id){ toast(`📄 Facture ${id} générée`,'info'); }
+
+/* ═══════════════ EXPORT ═══════════════ */
+function exportPDF(){ toast('📄 Rapport PDF en cours de génération…','info'); }
+function exportExcel(){ toast('📊 Export Excel en cours…','info'); }
+
+/* ═══════════════ TOAST ═══════════════ */
+function toast(msg,type='info'){
+  const tc=document.getElementById('tc');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>t.remove(),3500);
+}
+
+// Keyboard
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape') closeCrudModal();
+  if(e.key==='Enter' && !isAdmin) adminLogin();
+});
+
+// Animate numbers on dashboard
+function animNums(){
+  document.querySelectorAll('.kpi-num').forEach(el=>{
+    const target=parseInt(el.textContent.replace(/\s/g,''));
+    if(isNaN(target)) return;
+    let c=0;
+    const step=Math.ceil(target/40);
+    const iv=setInterval(()=>{
+      c=Math.min(c+step,target);
+      el.textContent=c.toLocaleString('fr-FR');
+      if(c>=target) clearInterval(iv);
+    },25);
+  });
+}
+</script>
+</body>
+</html>

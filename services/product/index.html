@@ -1,0 +1,759 @@
+<!DOCTYPE html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Productox – Maroc PC | PC, Composants & Périphériques</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@300;400;600;700;800;900&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root {
+  --bg:#060610; --bg2:#0c0c1e; --bg3:#0a1628;
+  --surface:rgba(255,255,255,0.03); --surface2:rgba(255,255,255,0.06);
+  --border:rgba(0,229,255,0.12); --border2:rgba(0,229,255,0.22);
+  --prime:#00e5ff; --prime2:#0090ff; --accent:#ff3c6e;
+  --gold:#ffc832; --green:#00ff88;
+  --text:#e8eaed; --muted:#8892a0; --dim:#4a5568;
+  --glow:0 0 30px rgba(0,229,255,0.3), 0 0 80px rgba(0,229,255,0.1);
+  --font:'Exo 2',sans-serif; --mono:'JetBrains Mono',monospace;
+  --nav-h:72px; --sub-nav:44px;
+  --r:12px; --r2:20px;
+  --ease:cubic-bezier(0.16,1,0.3,1);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--bg);color:var(--text);overflow-x:hidden;line-height:1.6}
+a{color:inherit;text-decoration:none}
+button{font-family:inherit;cursor:pointer;border:none}
+
+/* ── Background ── */
+.bg-grid{
+  position:fixed;inset:0;z-index:0;
+  background:
+    radial-gradient(ellipse 70% 50% at 20% -10%, rgba(0,144,255,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 60% at 80% 110%, rgba(0,229,255,0.08) 0%, transparent 60%),
+    var(--bg);
+  pointer-events:none;
+}
+.grid-lines{
+  position:fixed;inset:0;z-index:0;
+  background-image:
+    linear-gradient(rgba(0,229,255,0.025) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,229,255,0.025) 1px, transparent 1px);
+  background-size:60px 60px;
+  pointer-events:none;
+}
+
+/* ── Breadcrumb bar ── */
+.sub-header{
+  position:fixed;top:var(--nav-h);left:0;right:0;z-index:900;
+  height:var(--sub-nav);
+  background:rgba(6,6,16,0.85);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;
+  padding:0 24px;gap:16px;
+}
+.breadcrumb{
+  display:flex;align-items:center;gap:8px;
+  font-size:0.78rem;color:var(--muted);
+  font-family:var(--mono);
+}
+.breadcrumb a{color:var(--prime);transition:opacity 0.2s}
+.breadcrumb a:hover{opacity:0.7}
+.breadcrumb-sep{color:var(--dim)}
+
+.service-badge{
+  display:flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:20px;
+  background:rgba(0,229,255,0.08);
+  border:1px solid rgba(0,229,255,0.2);
+  font-size:0.72rem;font-family:var(--mono);
+  color:var(--prime);letter-spacing:0.1em;
+  text-transform:uppercase;margin-left:auto;
+}
+
+/* ── Main Layout ── */
+.page-wrap{
+  position:relative;z-index:10;
+  padding-top:calc(var(--nav-h) + var(--sub-nav) + 40px);
+  max-width:1400px;margin:0 auto;padding-left:24px;padding-right:24px;
+  padding-bottom:80px;
+}
+
+/* ── Service Hero ── */
+.service-hero{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:48px;align-items:center;
+  margin-bottom:64px;
+  padding:48px;
+  background:linear-gradient(135deg, rgba(0,20,60,0.8), rgba(0,10,40,0.6));
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  position:relative;overflow:hidden;
+}
+.service-hero::before{
+  content:'';position:absolute;top:-50%;right:-20%;
+  width:60%;height:150%;
+  background:radial-gradient(ellipse, rgba(0,229,255,0.1) 0%, transparent 70%);
+  pointer-events:none;
+}
+.hero-operated{
+  font-size:0.72rem;font-family:var(--mono);color:var(--muted);
+  letter-spacing:0.15em;text-transform:uppercase;margin-bottom:12px;
+  display:flex;align-items:center;gap:8px;
+}
+.hero-operated::before{
+  content:'';width:20px;height:1px;background:var(--prime);display:block;
+}
+.service-title{
+  font-size:clamp(2rem,4vw,3.5rem);font-weight:900;
+  letter-spacing:-0.04em;line-height:1;
+  background:linear-gradient(135deg, #fff 0%, var(--prime) 60%, var(--prime2) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:16px;
+}
+.service-desc{
+  font-size:0.95rem;line-height:1.75;color:var(--muted);
+  max-width:540px;
+}
+
+.service-hero-stats{
+  display:grid;grid-template-columns:repeat(2,1fr);gap:12px;
+}
+.hero-stat{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:20px;text-align:center;
+  transition:all 0.3s var(--ease);
+}
+.hero-stat:hover{
+  border-color:var(--prime);
+  box-shadow:var(--glow);
+  transform:translateY(-4px);
+}
+.hero-stat-num{
+  font-size:2rem;font-weight:900;font-family:var(--mono);
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.hero-stat-label{
+  font-size:0.72rem;color:var(--muted);letter-spacing:0.08em;
+  text-transform:uppercase;margin-top:4px;
+}
+
+/* ── Filter Bar ── */
+.filter-bar{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+  margin-bottom:32px;
+  position:sticky;top:calc(var(--nav-h)+var(--sub-nav)+8px);z-index:50;
+  background:rgba(6,6,16,0.9);backdrop-filter:blur(16px);
+  padding:12px 0;
+}
+.filter-btn{
+  padding:7px 16px;border-radius:20px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);font-size:0.8rem;font-weight:600;
+  transition:all 0.25s var(--ease);cursor:pointer;
+  display:flex;align-items:center;gap:6px;
+}
+.filter-btn:hover,.filter-btn.active{
+  background:rgba(0,229,255,0.1);
+  border-color:var(--prime);color:var(--prime);
+}
+.search-filter{
+  position:relative;flex:1;max-width:280px;
+}
+.search-filter input{
+  width:100%;height:36px;border-radius:18px;
+  background:var(--surface);border:1px solid var(--border);
+  padding:0 12px 0 34px;color:var(--text);font-size:0.82rem;
+  font-family:inherit;outline:none;transition:border-color 0.25s,box-shadow 0.25s;
+}
+.search-filter input:focus{border-color:var(--prime);box-shadow:0 0 0 3px rgba(0,229,255,0.1)}
+.search-filter i{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--dim);font-size:0.75rem}
+.sort-select{
+  height:36px;border-radius:18px;padding:0 12px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:0.8rem;font-family:inherit;outline:none;cursor:pointer;
+}
+.filter-count{
+  font-family:var(--mono);font-size:0.75rem;color:var(--muted);
+  margin-left:auto;padding:4px 10px;
+  background:var(--surface);border-radius:8px;white-space:nowrap;
+}
+
+/* ── Products Grid ── */
+.products-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(280px,1fr));
+  gap:20px;
+}
+
+/* ── Product Card ── */
+.product-card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r2);
+  overflow:hidden;
+  transition:all 0.4s var(--ease);
+  position:relative;
+  cursor:pointer;
+  display:flex;flex-direction:column;
+}
+.product-card:hover{
+  border-color:var(--prime);
+  transform:translateY(-6px);
+  box-shadow:0 24px 60px rgba(0,0,0,0.5), var(--glow);
+  z-index:5;
+}
+.product-card-img{
+  aspect-ratio:4/3;
+  background:linear-gradient(135deg, var(--bg3), var(--bg2));
+  display:flex;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;
+}
+.product-placeholder{
+  font-size:4rem;opacity:0.4;
+  transition:transform 0.4s var(--ease),opacity 0.4s;
+}
+.product-card:hover .product-placeholder{
+  transform:scale(1.15);opacity:0.6;
+}
+.product-badge{
+  position:absolute;top:10px;left:10px;
+  padding:3px 10px;border-radius:12px;
+  font-size:0.68rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;
+}
+.badge-promo{background:var(--accent);color:#fff}
+.badge-new{background:var(--green);color:#000}
+.badge-top{background:var(--gold);color:#000}
+
+.product-card-body{padding:16px;flex:1;display:flex;flex-direction:column}
+.product-cat{
+  font-size:0.68rem;font-family:var(--mono);color:var(--prime);
+  letter-spacing:0.1em;text-transform:uppercase;margin-bottom:6px;
+}
+.product-name{
+  font-size:0.95rem;font-weight:700;line-height:1.3;
+  margin-bottom:8px;color:var(--text);
+  transition:color 0.2s;
+}
+.product-card:hover .product-name{color:var(--prime)}
+.product-specs{
+  font-size:0.75rem;color:var(--muted);line-height:1.5;
+  margin-bottom:12px;flex:1;
+}
+.product-specs span{display:block}
+
+/* Stars */
+.stars{display:flex;gap:2px;align-items:center;margin-bottom:10px}
+.stars i{font-size:0.75rem;color:var(--gold)}
+.stars span{font-size:0.72rem;color:var(--muted);margin-left:4px}
+
+.product-footer{
+  display:flex;align-items:center;justify-content:space-between;
+  margin-top:auto;padding-top:12px;
+  border-top:1px solid var(--border);
+}
+.product-price{
+  display:flex;flex-direction:column;
+}
+.price-main{
+  font-size:1.3rem;font-weight:900;font-family:var(--mono);
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;
+}
+.price-old{
+  font-size:0.78rem;color:var(--dim);
+  text-decoration:line-through;
+}
+.price-unit{font-size:0.7rem;color:var(--muted)}
+
+.btn-add-cart{
+  width:38px;height:38px;border-radius:50%;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  color:#000;font-size:0.9rem;border:none;
+  display:flex;align-items:center;justify-content:center;
+  transition:all 0.3s var(--ease-back,cubic-bezier(0.34,1.56,0.64,1));
+  flex-shrink:0;
+}
+.btn-add-cart:hover{
+  transform:scale(1.2);
+  box-shadow:0 0 20px rgba(0,229,255,0.5);
+}
+.btn-add-cart.added{
+  background:var(--green);color:#000;
+  animation:pop 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.4)}100%{transform:scale(1)}}
+
+/* Stock indicator */
+.stock-bar{
+  height:3px;border-radius:2px;
+  background:var(--surface2);margin-bottom:10px;overflow:hidden;
+}
+.stock-fill{
+  height:100%;border-radius:2px;
+  background:linear-gradient(90deg,var(--green),var(--prime));
+  transition:width 0.6s var(--ease);
+}
+.stock-fill.low{background:linear-gradient(90deg,var(--accent),var(--gold))}
+.stock-label{font-size:0.68rem;color:var(--muted);margin-bottom:8px}
+
+/* ── Product Modal ── */
+.product-modal{
+  position:fixed;inset:0;z-index:6000;
+  background:rgba(0,0,0,0.85);backdrop-filter:blur(12px);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transition:all 0.3s;padding:20px;
+}
+.product-modal.open{opacity:1;visibility:visible}
+.modal-product{
+  background:var(--bg2);border:1px solid var(--border2);
+  border-radius:24px;width:100%;max-width:820px;
+  max-height:90vh;overflow-y:auto;
+  transform:scale(0.92);transition:transform 0.4s var(--ease);
+  scrollbar-width:thin;scrollbar-color:var(--prime) transparent;
+}
+.product-modal.open .modal-product{transform:scale(1)}
+.modal-product-grid{
+  display:grid;grid-template-columns:1fr 1fr;
+  gap:0;
+}
+.modal-img-side{
+  background:linear-gradient(135deg,var(--bg3),var(--bg2));
+  display:flex;align-items:center;justify-content:center;
+  aspect-ratio:1;font-size:7rem;
+  border-radius:24px 0 0 24px;
+  position:sticky;top:0;
+}
+.modal-info{padding:36px 32px}
+.modal-close-btn{
+  position:absolute;top:16px;right:16px;
+  width:34px;height:34px;border-radius:9px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--muted);display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;z-index:10;
+}
+.modal-close-btn:hover{background:var(--accent);color:#fff;border-color:var(--accent)}
+.modal-cat{font-size:0.72rem;font-family:var(--mono);color:var(--prime);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.modal-title{font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;margin-bottom:4px}
+.modal-brand{font-size:0.82rem;color:var(--muted);margin-bottom:16px}
+.modal-price{
+  font-size:2.2rem;font-weight:900;font-family:var(--mono);
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+  background-clip:text;margin-bottom:20px;
+}
+.modal-specs{margin-bottom:20px}
+.modal-specs-title{font-size:0.75rem;font-family:var(--mono);color:var(--muted);letter-spacing:0.1em;text-transform:uppercase;margin-bottom:10px}
+.spec-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.spec-item{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;padding:8px 12px;
+}
+.spec-key{font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em}
+.spec-val{font-size:0.83rem;font-weight:600;color:var(--text);margin-top:2px}
+
+.color-picker{margin-bottom:20px}
+.color-picker-title{font-size:0.75rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.06em}
+.color-options{display:flex;gap:8px;flex-wrap:wrap}
+.color-opt{
+  width:28px;height:28px;border-radius:50%;cursor:pointer;
+  border:2px solid transparent;transition:all 0.2s;
+  position:relative;
+}
+.color-opt.active,.color-opt:hover{border-color:var(--prime);transform:scale(1.2)}
+
+.qty-row{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.qty-btn{
+  width:32px;height:32px;border-radius:8px;
+  background:var(--surface);border:1px solid var(--border);
+  color:var(--text);font-size:1rem;
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;transition:all 0.2s;
+}
+.qty-btn:hover{border-color:var(--prime);color:var(--prime)}
+.qty-num{font-size:1.1rem;font-weight:700;font-family:var(--mono);width:32px;text-align:center}
+
+.btn-modal-cart{
+  width:100%;height:52px;border-radius:26px;
+  background:linear-gradient(135deg,var(--prime),var(--prime2));
+  color:#000;font-weight:800;font-size:1rem;border:none;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:all 0.3s;margin-bottom:10px;
+}
+.btn-modal-cart:hover{transform:translateY(-2px);box-shadow:0 0 40px rgba(0,229,255,0.4)}
+.guarantee-row{
+  display:flex;gap:16px;margin-top:16px;flex-wrap:wrap;
+}
+.guarantee-item{
+  display:flex;align-items:center;gap:6px;
+  font-size:0.75rem;color:var(--muted);
+}
+.guarantee-item i{color:var(--green);font-size:0.8rem}
+
+/* ── Toast ── */
+.toast-wrap{position:fixed;bottom:24px;right:24px;z-index:9999;display:flex;flex-direction:column;gap:10px}
+.toast{
+  padding:12px 18px;border-radius:12px;min-width:240px;
+  background:var(--bg2);border:1px solid var(--border2);
+  box-shadow:0 8px 40px rgba(0,0,0,0.5);
+  display:flex;align-items:center;gap:10px;font-size:0.83rem;
+  animation:tin 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+}
+.toast.ok{border-color:var(--green)}
+.toast.err{border-color:var(--accent)}
+@keyframes tin{from{opacity:0;transform:translateX(20px) scale(0.9)}to{opacity:1;transform:none}}
+
+/* Scroll reveal */
+[data-r]{opacity:0;transform:translateY(28px);transition:opacity 0.7s var(--ease),transform 0.7s var(--ease)}
+[data-r].vis{opacity:1;transform:none}
+
+/* Responsive */
+@media(max-width:768px){
+  .service-hero{grid-template-columns:1fr;gap:28px;padding:28px}
+  .modal-product-grid{grid-template-columns:1fr}
+  .modal-img-side{border-radius:24px 24px 0 0;aspect-ratio:2/1}
+  .products-grid{grid-template-columns:repeat(auto-fill,minmax(240px,1fr))}
+  .spec-grid{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .products-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<div class="bg-grid"></div>
+<div class="grid-lines"></div>
+<div class="toast-wrap" id="tc"></div>
+
+<!-- Sub header -->
+<div class="sub-header">
+  <div class="breadcrumb">
+    <a href="../../index.html">Maroc PC</a>
+    <span class="breadcrumb-sep">/</span>
+    <span style="color:var(--prime)">Productox</span>
+  </div>
+  <div class="service-badge">
+    <span>🖥️</span> Opéré par Maroc PC
+  </div>
+</div>
+
+<!-- Product Detail Modal -->
+<div class="product-modal" id="product-modal">
+  <div class="modal-product" id="modal-content">
+    <button class="modal-close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <!-- filled by JS -->
+  </div>
+</div>
+
+<div class="page-wrap">
+
+  <!-- Service Hero -->
+  <div class="service-hero" data-r>
+    <div>
+      <div class="hero-operated">Opéré par Maroc PC</div>
+      <h1 class="service-title">Productox</h1>
+      <p class="service-desc">
+        Découvrez notre gamme complète de produits électroniques et informatiques. PC fixes, portables, gaming, écrans, périphériques et logiciels : nous sélectionnons les meilleures marques pour vous offrir performance et fiabilité. Chaque produit est accompagné d'une fiche détaillée, d'avis clients vérifiés et d'un service après-vente réactif. Personnalisez votre matériel avec nos options de couleurs et profitez de notre livraison rapide partout au Maroc et à l'international. Bénéficiez également de promotions croisées avec nos autres services.
+      </p>
+    </div>
+    <div class="service-hero-stats">
+      <div class="hero-stat">
+        <div class="hero-stat-num">40+</div>
+        <div class="hero-stat-label">Produits</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">10</div>
+        <div class="hero-stat-label">Catégories</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">7j</div>
+        <div class="hero-stat-label">SAV Maroc</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-stat-num">24h</div>
+        <div class="hero-stat-label">Livraison Casa</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter Bar -->
+  <div class="filter-bar">
+    <div class="search-filter">
+      <i class="fas fa-search"></i>
+      <input type="text" id="prod-search" placeholder="Rechercher..." oninput="filterProducts()">
+    </div>
+    <button class="filter-btn active" onclick="filterCat('all',this)">Tous</button>
+    <button class="filter-btn" onclick="filterCat('pc-fixe',this)">🖥️ PC Fixe</button>
+    <button class="filter-btn" onclick="filterCat('pc-portable',this)">💻 Portable</button>
+    <button class="filter-btn" onclick="filterCat('pc-gaming',this)">🎮 Gaming</button>
+    <button class="filter-btn" onclick="filterCat('ecrans',this)">🖥 Écrans</button>
+    <button class="filter-btn" onclick="filterCat('periphs',this)">⌨️ Périph.</button>
+    <button class="filter-btn" onclick="filterCat('composants',this)">⚙️ Compos.</button>
+    <button class="filter-btn" onclick="filterCat('logiciels',this)">📦 Logiciels</button>
+    <select class="sort-select" id="sort-sel" onchange="filterProducts()">
+      <option value="default">Trier par</option>
+      <option value="price-asc">Prix croissant</option>
+      <option value="price-desc">Prix décroissant</option>
+      <option value="name">Nom A–Z</option>
+    </select>
+    <div class="filter-count" id="prod-count">40 produits</div>
+  </div>
+
+  <!-- Products Grid -->
+  <div class="products-grid" id="products-grid"></div>
+
+</div>
+
+<script>
+// ── Product Data (40 produits)
+const PRODUCTS = [
+  {id:1,cat:'pc-fixe',emoji:'🖥️',name:'HP ProDesk 400 G7',brand:'HP',specs:{CPU:'Intel Core i5-10500',RAM:'8GB DDR4',SSD:'256GB',OS:'Windows 11 Pro'},price:4200,oldPrice:null,stock:15,maxStock:20,rating:4.5,reviews:12,colors:['#1a1a1a','#c0c0c0'],isNew:false,isTop:true,isPromo:false},
+  {id:2,cat:'pc-fixe',emoji:'🖥️',name:'Dell OptiPlex 3080',brand:'Dell',specs:{CPU:'Intel Core i7-10700',RAM:'16GB DDR4',SSD:'512GB',OS:'Windows 11'},price:4800,oldPrice:5400,stock:10,maxStock:15,rating:4.7,reviews:8,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:3,cat:'pc-fixe',emoji:'🖥️',name:'Lenovo ThinkCentre M720',brand:'Lenovo',specs:{CPU:'Intel Core i5-9400',RAM:'8GB DDR4',SSD:'256GB',OS:'Windows 10 Pro'},price:3900,oldPrice:null,stock:12,maxStock:15,rating:4.3,reviews:5,colors:['#1a1a1a','#f5f5f5'],isNew:false,isTop:false,isPromo:false},
+  {id:4,cat:'pc-portable',emoji:'💻',name:'HP Pavilion 15',brand:'HP',specs:{CPU:'Intel Core i5-1235U',RAM:'8GB',SSD:'512GB',Écran:'15.6" FHD'},price:5900,oldPrice:6500,stock:20,maxStock:25,rating:4.4,reviews:23,colors:['#1a1a1a','#4a90d9','#c0c0c0'],isNew:false,isTop:false,isPromo:true},
+  {id:5,cat:'pc-portable',emoji:'💻',name:'Dell Inspiron 15 3525',brand:'Dell',specs:{CPU:'AMD Ryzen 5 5625U',RAM:'8GB',SSD:'512GB',Écran:'15.6" FHD'},price:5500,oldPrice:null,stock:18,maxStock:20,rating:4.5,reviews:17,colors:['#1a1a1a','#c0c0c0'],isNew:false,isTop:false,isPromo:false},
+  {id:6,cat:'pc-portable',emoji:'💻',name:'Lenovo IdeaPad 3',brand:'Lenovo',specs:{CPU:'Intel Core i3-1115G4',RAM:'8GB',SSD:'256GB',Écran:'15.6" HD'},price:4700,oldPrice:null,stock:25,maxStock:30,rating:4.1,reviews:31,colors:['#1a1a1a','#7B68EE','#c0c0c0'],isNew:false,isTop:false,isPromo:false},
+  {id:7,cat:'pc-portable',emoji:'💻',name:'MacBook Air M2',brand:'Apple',specs:{CPU:'Apple M2',RAM:'8GB',SSD:'256GB',Écran:'13.6" Liquid Retina'},price:12800,oldPrice:null,stock:8,maxStock:10,rating:4.9,reviews:44,colors:['#c0c0c0','#f5deb3','#808080'],isNew:true,isTop:true,isPromo:false},
+  {id:8,cat:'pc-portable',emoji:'💻',name:'Asus VivoBook 15 OLED',brand:'Asus',specs:{CPU:'Intel Core i5-1235U',RAM:'16GB',SSD:'512GB',Écran:'15.6" OLED FHD'},price:5200,oldPrice:5900,stock:22,maxStock:25,rating:4.6,reviews:19,colors:['#1a1a1a'],isNew:true,isTop:false,isPromo:true},
+  {id:9,cat:'pc-gaming',emoji:'🎮',name:'ASUS ROG Strix G15',brand:'Asus',specs:{CPU:'AMD Ryzen 9 5900HX',GPU:'RTX 3070 8GB',RAM:'16GB',Écran:'15.6" QHD 165Hz'},price:14500,oldPrice:16000,stock:6,maxStock:10,rating:4.8,reviews:27,colors:['#1a1a1a','#ff0000'],isNew:false,isTop:true,isPromo:true},
+  {id:10,cat:'pc-gaming',emoji:'🎮',name:'Lenovo Legion 5 Pro',brand:'Lenovo',specs:{CPU:'AMD Ryzen 7 5800H',GPU:'RTX 3060 6GB',RAM:'16GB',Écran:'16" QHD 165Hz'},price:12500,oldPrice:null,stock:8,maxStock:12,rating:4.7,reviews:21,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:false},
+  {id:11,cat:'pc-gaming',emoji:'🎮',name:'MSI Katana GF66',brand:'MSI',specs:{CPU:'Intel Core i7-12650H',GPU:'RTX 3060 6GB',RAM:'16GB',Écran:'15.6" FHD 144Hz'},price:8800,oldPrice:9500,stock:12,maxStock:15,rating:4.5,reviews:14,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:12,cat:'pc-gaming',emoji:'🎮',name:'HP Omen 16',brand:'HP',specs:{CPU:'Intel Core i9-12900H',GPU:'RTX 3080Ti 16GB',RAM:'32GB DDR5',Écran:'16.1" QHD 165Hz'},price:13900,oldPrice:null,stock:5,maxStock:8,rating:4.9,reviews:9,colors:['#1a1a1a'],isNew:true,isTop:true,isPromo:false},
+  {id:13,cat:'ecrans',emoji:'🖥',name:'Dell 24" FHD IPS',brand:'Dell',specs:{Taille:'24"',Résolution:'1920×1080',Panel:'IPS',Hz:'75Hz'},price:2400,oldPrice:null,stock:30,maxStock:40,rating:4.3,reviews:36,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:false},
+  {id:14,cat:'ecrans',emoji:'🖥',name:'LG 27" 4K UHD',brand:'LG',specs:{Taille:'27"',Résolution:'3840×2160',Panel:'IPS',Hz:'60Hz'},price:4800,oldPrice:5500,stock:15,maxStock:20,rating:4.6,reviews:22,colors:['#1a1a1a'],isNew:false,isTop:true,isPromo:true},
+  {id:15,cat:'ecrans',emoji:'🖥',name:'Samsung 27" Curved Gaming',brand:'Samsung',specs:{Taille:'27"',Résolution:'2560×1440',Panel:'VA',Hz:'144Hz'},price:3900,oldPrice:null,stock:20,maxStock:25,rating:4.7,reviews:18,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:false},
+  {id:16,cat:'ecrans',emoji:'🖥',name:'AOC 24" 144Hz Gaming',brand:'AOC',specs:{Taille:'24"',Résolution:'1920×1080',Panel:'IPS',Hz:'144Hz'},price:2900,oldPrice:3200,stock:25,maxStock:30,rating:4.4,reviews:29,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:17,cat:'periphs',emoji:'⌨️',name:'Logitech MX Keys',brand:'Logitech',specs:{Connexion:'Bluetooth+USB',Rétroéclairage:'Oui',Multi-Device:'3 appareils',OS:'Win/Mac/Linux'},price:950,oldPrice:null,stock:40,maxStock:50,rating:4.8,reviews:55,colors:['#1a1a1a'],isNew:false,isTop:true,isPromo:false},
+  {id:18,cat:'periphs',emoji:'⌨️',name:'Redragon K552 Gaming',brand:'Redragon',specs:{Switches:'Red Mécaniques',Rétroéclairage:'RGB',Connexion:'USB',Format:'TKL'},price:500,oldPrice:null,stock:50,maxStock:60,rating:4.2,reviews:42,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:false},
+  {id:19,cat:'periphs',emoji:'⌨️',name:'HyperX Alloy Origins',brand:'HyperX',specs:{Switches:'HyperX Red',Rétroéclairage:'RGB',Connexion:'USB-C',Format:'TKL'},price:1250,oldPrice:1400,stock:20,maxStock:25,rating:4.6,reviews:28,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:20,cat:'periphs',emoji:'🖱️',name:'Logitech G502 HERO',brand:'Logitech',specs:{DPI:'100–25600',Boutons:'11',Poids:'121g',Connexion:'USB filaire'},price:850,oldPrice:null,stock:45,maxStock:50,rating:4.7,reviews:67,colors:['#1a1a1a'],isNew:false,isTop:true,isPromo:false},
+  {id:21,cat:'periphs',emoji:'🖱️',name:'Razer DeathAdder V2',brand:'Razer',specs:{DPI:'100–20000',Boutons:'8',Capteur:'Razer Focus+',Connexion:'USB'},price:780,oldPrice:900,stock:30,maxStock:35,rating:4.5,reviews:39,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:22,cat:'periphs',emoji:'🖱️',name:'Logitech MX Master 3S',brand:'Logitech',specs:{DPI:'200–8000',Connexion:'BT+USB',Autonomie:'70 jours',Multi-Device:'Oui'},price:1150,oldPrice:null,stock:25,maxStock:30,rating:4.9,reviews:88,colors:['#1a1a1a','#808080','#4a90d9'],isNew:false,isTop:true,isPromo:false},
+  {id:23,cat:'periphs',emoji:'🎧',name:'HyperX Cloud Alpha',brand:'HyperX',specs:{Type:'Filaire',Micro:'Détachable',Driver:'50mm',Compatibilité:'PC,PS,Xbox,Mobile'},price:950,oldPrice:null,stock:30,maxStock:35,rating:4.7,reviews:51,colors:['#1a1a1a','#ff0000'],isNew:false,isTop:false,isPromo:false},
+  {id:24,cat:'periphs',emoji:'🎧',name:'JBL Quantum 800',brand:'JBL',specs:{Type:'Sans fil',ANC:'Oui',Micro:'Rétractable',Autonomie:'14h'},price:1500,oldPrice:1700,stock:15,maxStock:20,rating:4.5,reviews:22,colors:['#1a1a1a'],isNew:false,isTop:false,isPromo:true},
+  {id:25,cat:'periphs',emoji:'🎧',name:'Sony WH-1000XM5',brand:'Sony',specs:{Type:'Sans fil',ANC:'Classe A',Autonomie:'30h',Codec:'LDAC'},price:2900,oldPrice:3200,stock:10,maxStock:15,rating:4.9,reviews:110,colors:['#1a1a1a','#c0c0c0'],isNew:false,isTop:true,isPromo:true},
+  {id:26,cat:'composants',emoji:'⚙️',name:'SSD Samsung 970 EVO Plus 1TB',brand:'Samsung',specs:{Capacité:'1TB',Interface:'M.2 NVMe',Lecture:'3500 MB/s',Écriture:'3300 MB/s'},price:1100,oldPrice:null,stock:40,maxStock:50,rating:4.8,reviews:73,colors:[],isNew:false,isTop:true,isPromo:false},
+  {id:27,cat:'composants',emoji:'⚙️',name:'RAM Corsair 16GB DDR4 3200',brand:'Corsair',specs:{Capacité:'16GB (2×8GB)',Vitesse:'3200MHz',Latence:'CL16',Type:'DDR4'},price:620,oldPrice:null,stock:35,maxStock:40,rating:4.6,reviews:44,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:28,cat:'composants',emoji:'⚙️',name:'RTX 4060 ASUS TUF OC',brand:'ASUS',specs:{VRAM:'8GB GDDR6',Bus:'128-bit',Ports:'3×DP, HDMI',TDP:'115W'},price:5800,oldPrice:6500,stock:8,maxStock:12,rating:4.7,reviews:33,colors:[],isNew:true,isTop:true,isPromo:true},
+  {id:29,cat:'composants',emoji:'⚙️',name:'AMD Ryzen 5 7600X',brand:'AMD',specs:{Cœurs:'6 / 12 threads',Base:'4.7GHz',Boost:'5.3GHz',Socket:'AM5'},price:2400,oldPrice:null,stock:12,maxStock:15,rating:4.8,reviews:29,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:30,cat:'composants',emoji:'⚙️',name:'Corsair RM750x 80+ Gold',brand:'Corsair',specs:{Puissance:'750W',Certification:'80+ Gold',Modulaire:'Oui',Ventilateur:'135mm'},price:950,oldPrice:null,stock:20,maxStock:25,rating:4.9,reviews:61,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:31,cat:'composants',emoji:'⚙️',name:'Asus ROG Strix B550-F WiFi',brand:'Asus',specs:{Socket:'AM4',Format:'ATX',Chipset:'B550',WiFi:'WiFi 6'},price:2100,oldPrice:2400,stock:10,maxStock:12,rating:4.7,reviews:25,colors:[],isNew:false,isTop:false,isPromo:true},
+  {id:32,cat:'composants',emoji:'⚙️',name:'Boîtier NZXT H510',brand:'NZXT',specs:{Format:'Mid-Tower',Matériaux:'Acier + verre trempé',USB:'USB-C 3.1',Ventilateurs:'2×120mm'},price:1100,oldPrice:null,stock:18,maxStock:20,rating:4.6,reviews:47,colors:['#1a1a1a','#f5f5f5'],isNew:false,isTop:false,isPromo:false},
+  {id:33,cat:'logiciels',emoji:'📦',name:'Microsoft Office 2021 Pro',brand:'Microsoft',specs:{Apps:'Word, Excel, PowerPoint, Outlook',Type:'Licence perpétuelle',OS:'Windows',Livraison:'Email'},price:1900,oldPrice:null,stock:999,maxStock:999,rating:4.5,reviews:89,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:34,cat:'logiciels',emoji:'📦',name:'Adobe Creative Cloud 1 an',brand:'Adobe',specs:{Apps:'Photoshop, Illustrator, Premiere…',Type:'Abonnement 1 an',Stockage:'100GB cloud',Livraison:'Email'},price:7200,oldPrice:8000,stock:999,maxStock:999,rating:4.8,reviews:156,colors:[],isNew:false,isTop:true,isPromo:true},
+  {id:35,cat:'logiciels',emoji:'🔑',name:'Windows 11 Pro OEM',brand:'Microsoft',specs:{Version:'Professionnel',Type:'OEM',Activation:'En ligne',Livraison:'Clé email'},price:1200,oldPrice:null,stock:999,maxStock:999,rating:4.6,reviews:203,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:36,cat:'logiciels',emoji:'🔑',name:'Microsoft 365 Business',brand:'Microsoft',specs:{Type:'Abonnement 1 an',Stockage:'1TB OneDrive',Apps:'Web+Desktop',Utilisateurs:'1'},price:950,oldPrice:null,stock:999,maxStock:999,rating:4.7,reviews:77,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:37,cat:'logiciels',emoji:'🛡️',name:'Kaspersky Total Security 3PC',brand:'Kaspersky',specs:{Appareils:'3',Durée:'1 an',Fonctions:'AV, VPN, Contrôle parental',OS:'Win/Mac/Android/iOS'},price:500,oldPrice:600,stock:999,maxStock:999,rating:4.4,reviews:34,colors:[],isNew:false,isTop:false,isPromo:true},
+  {id:38,cat:'periphs',emoji:'📷',name:'Logitech C920 HD Pro',brand:'Logitech',specs:{Résolution:'1080p 30fps',Micro:'Double stéréo',Autofocus:'Oui',Connexion:'USB'},price:850,oldPrice:null,stock:25,maxStock:30,rating:4.6,reviews:48,colors:[],isNew:false,isTop:false,isPromo:false},
+  {id:39,cat:'composants',emoji:'🔌',name:'Anker PowerExpand 7-en-1',brand:'Anker',specs:{Ports:'HDMI 4K, 3×USB-A, USB-C PD 100W, SD, MicroSD',Type:'Hub USB-C',PD:'100W',Garantie:'18 mois'},price:500,oldPrice:null,stock:30,maxStock:35,rating:4.5,reviews:36,colors:['#1a1a1a','#c0c0c0'],isNew:false,isTop:false,isPromo:false},
+  {id:40,cat:'periphs',emoji:'🎙️',name:'Blue Yeti USB',brand:'Blue',specs:{Type:'Condensateur',Connexion:'USB',Patterns:'4 modes directionnels',Fréquence:'20Hz–20kHz'},price:1250,oldPrice:null,stock:15,maxStock:20,rating:4.8,reviews:92,colors:['#1a1a1a','#c0c0c0','#ffd700'],isNew:false,isTop:true,isPromo:false},
+];
+
+const CAT_GROUPS={
+  'periphs':['periphs'],
+  'logiciels':['logiciels'],
+};
+
+let activeFilter='all', activeSearch='', activeSort='default';
+
+function filterProducts(){
+  activeSearch=document.getElementById('prod-search').value.toLowerCase();
+  activeSort=document.getElementById('sort-sel').value;
+  renderProducts();
+}
+function filterCat(cat,btn){
+  activeFilter=cat;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderProducts();
+}
+
+function renderProducts(){
+  let data=[...PRODUCTS];
+  // Filter cat
+  if(activeFilter!=='all'){
+    data=data.filter(p=>{
+      if(activeFilter==='periphs') return p.cat==='periphs';
+      if(activeFilter==='logiciels') return p.cat==='logiciels'||p.cat==='composants'&&p.emoji==='🔑';
+      return p.cat===activeFilter;
+    });
+  }
+  // Search
+  if(activeSearch) data=data.filter(p=>p.name.toLowerCase().includes(activeSearch)||p.brand.toLowerCase().includes(activeSearch));
+  // Sort
+  if(activeSort==='price-asc') data.sort((a,b)=>a.price-b.price);
+  else if(activeSort==='price-desc') data.sort((a,b)=>b.price-a.price);
+  else if(activeSort==='name') data.sort((a,b)=>a.name.localeCompare(b.name,'fr'));
+
+  document.getElementById('prod-count').textContent=`${data.length} produit${data.length!==1?'s':''}`;
+  const grid=document.getElementById('products-grid');
+  grid.innerHTML=data.map(p=>productCard(p)).join('');
+  grid.querySelectorAll('.product-card').forEach(c=>{
+    c.addEventListener('click',function(e){
+      if(!e.target.closest('.btn-add-cart')) openModal(+this.dataset.id);
+    });
+  });
+  grid.querySelectorAll('.btn-add-cart').forEach(b=>{
+    b.addEventListener('click',function(e){
+      e.stopPropagation();
+      addToCart(+this.dataset.id,this);
+    });
+  });
+}
+
+function stars(n){
+  let s='';
+  for(let i=1;i<=5;i++){
+    if(n>=i) s+='<i class="fas fa-star"></i>';
+    else if(n>i-1) s+='<i class="fas fa-star-half-alt"></i>';
+    else s+='<i class="far fa-star"></i>';
+  }
+  return s;
+}
+
+function productCard(p){
+  const pct=Math.round((p.stock/p.maxStock)*100);
+  const low=pct<30;
+  const badge=p.isPromo?'<span class="product-badge badge-promo">Promo</span>':
+               p.isNew?'<span class="product-badge badge-new">Nouveau</span>':
+               p.isTop?'<span class="product-badge badge-top">⭐ Top</span>':'';
+  const specs=Object.entries(p.specs).slice(0,3).map(([k,v])=>`<span><strong>${k}:</strong> ${v}</span>`).join('');
+  return `
+<div class="product-card" data-id="${p.id}">
+  <div class="product-card-img">
+    ${badge}
+    <span class="product-placeholder">${p.emoji}</span>
+  </div>
+  <div class="product-card-body">
+    <div class="product-cat">${p.cat.replace('-',' ')}</div>
+    <div class="product-name">${p.name}</div>
+    <div class="stars">${stars(p.rating)}<span>(${p.reviews})</span></div>
+    <div class="product-specs">${specs}</div>
+    ${p.stock<999?`<div class="stock-label">${p.stock<=5?'⚠️ Stock limité':'En stock'} (${p.stock} unités)</div>
+    <div class="stock-bar"><div class="stock-fill ${low?'low':''}" style="width:${pct}%"></div></div>`:''}
+    <div class="product-footer">
+      <div class="product-price">
+        ${p.oldPrice?`<div class="price-old">${p.oldPrice.toLocaleString('fr-FR')} DH</div>`:''}
+        <div class="price-main">${p.price.toLocaleString('fr-FR')}</div>
+        <div class="price-unit">DH TTC</div>
+      </div>
+      <button class="btn-add-cart" data-id="${p.id}" title="Ajouter au panier">
+        <i class="fas fa-shopping-bag"></i>
+      </button>
+    </div>
+  </div>
+</div>`;
+}
+
+function openModal(id){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  const specs=Object.entries(p.specs).map(([k,v])=>`
+    <div class="spec-item"><div class="spec-key">${k}</div><div class="spec-val">${v}</div></div>`).join('');
+  const colors=p.colors.length?`
+    <div class="color-picker">
+      <div class="color-picker-title">Couleur</div>
+      <div class="color-options">
+        ${p.colors.map((c,i)=>`<div class="color-opt ${i===0?'active':''}" style="background:${c}" data-color="${c}" onclick="selectColor(this)"></div>`).join('')}
+      </div>
+    </div>`:'';
+  document.getElementById('modal-content').innerHTML=`
+    <button class="modal-close-btn" onclick="closeModal()"><i class="fas fa-times"></i></button>
+    <div class="modal-product-grid">
+      <div class="modal-img-side">${p.emoji}</div>
+      <div class="modal-info">
+        <div class="modal-cat">${p.cat.replace('-',' ')} • ${p.brand}</div>
+        <h2 class="modal-title">${p.name}</h2>
+        <div class="modal-brand">par ${p.brand} ${p.specs.Garantie?'• '+p.specs.Garantie+' de garantie':''}</div>
+        <div class="stars" style="margin-bottom:14px">${stars(p.rating)}<span style="margin-left:6px;color:var(--muted);font-size:0.8rem">${p.reviews} avis</span></div>
+        <div class="modal-price">
+          ${p.oldPrice?`<span style="font-size:1rem;color:var(--dim);text-decoration:line-through;font-family:var(--mono)">${p.oldPrice.toLocaleString('fr-FR')} DH</span> `:''}
+          ${p.price.toLocaleString('fr-FR')} <span style="font-size:0.9rem;color:var(--muted)">DH</span>
+        </div>
+        <div class="modal-specs">
+          <div class="modal-specs-title">Caractéristiques</div>
+          <div class="spec-grid">${specs}</div>
+        </div>
+        ${colors}
+        <div class="qty-row">
+          <button class="qty-btn" onclick="changeQty(-1)">−</button>
+          <div class="qty-num" id="modal-qty">1</div>
+          <button class="qty-btn" onclick="changeQty(1)">+</button>
+          <span style="font-size:0.8rem;color:var(--muted);margin-left:4px">${p.stock<999?p.stock+' disponibles':''}</span>
+        </div>
+        <button class="btn-modal-cart" onclick="addToCartFromModal(${p.id})">
+          <i class="fas fa-shopping-bag"></i> Ajouter au panier
+        </button>
+        <div class="guarantee-row">
+          <div class="guarantee-item"><i class="fas fa-truck"></i> Livraison 20–300 DH</div>
+          <div class="guarantee-item"><i class="fas fa-rotate-left"></i> Retour 7–15 jours</div>
+          <div class="guarantee-item"><i class="fas fa-shield-alt"></i> Paiement sécurisé</div>
+        </div>
+      </div>
+    </div>`;
+  document.getElementById('product-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){
+  document.getElementById('product-modal').classList.remove('open');
+  document.body.style.overflow='';
+}
+function selectColor(el){
+  el.closest('.color-options').querySelectorAll('.color-opt').forEach(c=>c.classList.remove('active'));
+  el.classList.add('active');
+}
+let modalQty=1;
+function changeQty(d){
+  modalQty=Math.max(1,modalQty+d);
+  const el=document.getElementById('modal-qty');
+  if(el) el.textContent=modalQty;
+}
+function addToCartFromModal(id){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  addCartAPI(id,p.name,modalQty);
+  closeModal();
+}
+function addToCart(id,btn){
+  const p=PRODUCTS.find(x=>x.id===id); if(!p) return;
+  addCartAPI(id,p.name,1);
+  btn.classList.add('added');
+  btn.innerHTML='<i class="fas fa-check"></i>';
+  setTimeout(()=>{btn.classList.remove('added');btn.innerHTML='<i class="fas fa-shopping-bag"></i>';},1500);
+}
+function addCartAPI(id,name,qty){
+  fetch('../../api/cart.php',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({action:'add',service:'productox',item_id:id,qty,price:PRODUCTS.find(x=>x.id===id)?.price})
+  }).then(r=>r.json()).then(d=>{
+    if(d.success) toast(`✅ ${name} ajouté au panier`,'ok');
+    else toast(d.message||'Connectez-vous pour ajouter','err');
+  }).catch(()=>toast('Connectez-vous pour commander','err'));
+}
+function toast(msg,type='ok'){
+  const tc=document.getElementById('tc');
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  tc.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// Escape key
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closeModal(); });
+
+// Scroll reveal
+const obs=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('vis');obs.unobserve(e.target);}}),{threshold:0.1});
+document.querySelectorAll('[data-r]').forEach(el=>obs.observe(el));
+
+// Init
+renderProducts();
+</script>
+</body>
+</html>
